@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Whiskey</title>
+<meta name="description" content="Track, rank and map every whiskey you have had.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Whiskey">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+/* Whiskey is the only color here. Text and controls are black on white, or white on black, as the phone is set. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#000);--sheet:light-dark(#fff,#1c1c1e);
+--ink:light-dark(#000,#fff);--ink2:light-dark(#3c3c43b8,#ebebf599);--ink3:light-dark(#3c3c4366,#ebebf54d);--line:light-dark(#3c3c4326,#54545880);
+--fill:light-dark(#7676801f,#7676803d);--fill2:light-dark(#78788038,#78788066);--press:light-dark(#e5e5ea,#2c2c2e);
+--warm:255 168 64;--red:light-dark(#d70015,#ff6961);
+--glass:light-dark(#ffffffd4,#242426d4);--shine:light-dark(#ffffffe6,#ffffff2e);--rim:light-dark(#00000014,#ffffff1f);--drop:light-dark(#0000001f,#00000080);
+--spring:linear(0,.0741,.2312,.4067,.5677,.7008,.803,.8773,.9285,.9621,.983,.9951,1.0014,1.0042,1.005,1.0047,1.004,1.0031,1.0023,1.0016,1);
+--pop:linear(0,.0789,.2581,.4699,.6698,.834,.9536,1.03,1.0701,1.0833,1.0789,1.0649,1.0474,1.0304,1.016,1.0054,.9984,.9946,.9931,.9933,.9943,.9958,.9972,.9985,1);
+--top:env(safe-area-inset-top,0px);--low:env(safe-area-inset-bottom,0px);--foot:max(12px,calc(var(--low) - 13px));--side:20px;
+--sf:-apple-system,system-ui,"SF Pro Text","Helvetica Neue",Inter,Roboto,sans-serif}
+@media (prefers-contrast:more){:root{--ink2:light-dark(#3c3c43e6,#ebebf5cc);--ink3:light-dark(#3c3c4399,#ebebf599);--line:light-dark(#3c3c4380,#ebebf566);--glass:light-dark(#fff,#1c1c1e);--rim:light-dark(#0000008c,#ffffff8c)}}
+@media (prefers-reduced-transparency:reduce){:root{--glass:light-dark(#f7f7fa,#262628)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{font-size:17px;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+/* follow the text size set on the phone */
+@supports (font:-apple-system-body){@media (pointer:coarse){html{font:-apple-system-body}}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sf);font-size:1rem;line-height:1.294;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html.lock{overflow:hidden}
+h1,h2,h3,p{margin:0}h1{font-size:2rem;line-height:1.206;font-weight:700}h2{font-size:1.294rem;line-height:1.273;font-weight:700}h3{font-size:1rem;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}[data-a]{cursor:pointer}svg{display:block}
+:focus-visible{outline:3px solid light-dark(#0088ff99,#0091ffb3);outline-offset:2px}#panel:focus{outline:0}
+.ic{width:1.41rem;height:1.41rem;fill:none;stroke:currentColor;stroke-width:var(--w,1.9);stroke-linecap:round;stroke-linejoin:round;flex:none}.ic.f{fill:currentColor;fill-rule:evenodd;stroke:currentColor;stroke-width:.5}
+.dim{color:var(--ink2)}.sub{font-size:.882rem;line-height:1.333}.note{font-size:.765rem;line-height:1.385;color:var(--ink2)}
+.num{font-variant-numeric:tabular-nums}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 0 0 .5px var(--rim),inset 0 .5px 0 var(--shine),inset 0 0 6px light-dark(#ffffff66,#ffffff0a),0 6px 26px var(--drop)}
+
+/* a pour, seen from above */
+.pour{display:block;width:var(--s);height:var(--s);border-radius:50%;flex:none;background:radial-gradient(circle at 50% 34%,transparent 60%,color-mix(in oklab,var(--c) 58%,#ffdf9e) 104%),radial-gradient(circle,color-mix(in oklab,var(--c) 93%,#000) 20%,var(--c) 80%);background-position:center;background-size:cover}
+.pour.pic{background-color:var(--fill)}
+
+/* ---------- pages ---------- */
+.page{max-width:680px;margin-inline:auto;padding:calc(var(--top) + 10px) 0 calc(var(--foot) + 62px + 28px);min-height:100dvh}
+.page>h1{padding:3px calc(var(--side) + 104px) 5px var(--side);min-height:44px}
+.page h2{display:flex;align-items:baseline;gap:.4em;padding:26px var(--side) 4px}.page h2 span{font-weight:400;color:var(--ink2)}
+.page h2 .pill{margin-left:auto;margin-block:-6px;align-self:center}
+#edge{position:fixed;inset:0 0 auto;height:calc(var(--top) + 66px);z-index:10;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(var(--bg) 34%,transparent);-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#top{position:fixed;inset:calc(var(--top) + 10px) 0 auto;height:44px;z-index:11;pointer-events:none;max-width:680px;margin-inline:auto;display:flex;align-items:center;justify-content:flex-end;padding-inline:16px}
+#top-t{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .3s var(--spring)}
+.rolled #edge,.rolled #top-t{opacity:1;transform:none}
+#tools{display:flex;border-radius:22px;pointer-events:auto}#tools:empty{display:none}
+.tool{width:46px;height:44px;display:grid;place-items:center;position:relative;border-radius:22px;transition:transform .35s var(--pop),background .3s}.tool:active{transform:scale(1.1);background:var(--fill)}
+.tool.on::before{content:"";position:absolute;inset:5px 6px;border-radius:18px;background:var(--ink);z-index:-1}.tool.on{color:var(--bg);z-index:0}.tool select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+
+/* ---------- bar ---------- */
+#fade{position:fixed;inset:auto 0 0;height:calc(var(--foot) + 104px);z-index:8;pointer-events:none;background:linear-gradient(transparent,var(--bg) 78%);opacity:.92}html:has(#t-map:not([hidden])) #fade{display:none}
+#bar{position:fixed;inset:auto 0 var(--foot);z-index:12;display:flex;gap:10px;max-width:470px;margin-inline:auto;padding-inline:21px}
+#tabs{position:relative;flex:1;height:62px;border-radius:31px;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);touch-action:none}
+#lens{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/4);border-radius:27px;background:var(--fill);transform:translateX(calc(var(--n,0)*100%));transition:transform .42s var(--spring)}
+#tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;font-size:max(10px,min(.6rem,13px));line-height:1.2;font-weight:600;border-radius:27px}
+#tabs button span{white-space:nowrap}#tabs .ic{width:25px;height:25px;transition:transform .35s var(--pop)}#tabs button:active .ic{transform:scale(1.12)}
+#tabs button{color:var(--ink2);transition:color .2s}#tabs [aria-current]{color:var(--ink)}
+#find{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .35s var(--pop)}#find .ic{width:25px;height:25px;--w:2.1}#find:active{transform:scale(1.08)}
+
+/* ---------- lists ---------- */
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:0 0 0 var(--side);min-height:62px;transition:background .35s}
+.row:active{background:var(--press);transition:none}
+.row .n{width:1.35rem;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;flex:none;margin-right:-2px}
+.row .t{flex:1;align-self:stretch;display:flex;align-items:center;gap:10px;padding:9px var(--side) 9px 0;border-bottom:.5px solid var(--line)}
+.rows>.row:last-child .t,.shelf>:nth-child(3n) .t,.shelf>:last-child .t{border-color:transparent}
+.row .t>span{flex:1}.row b{display:block;font-weight:400;overflow-wrap:anywhere}.row small{display:block;font-size:.882rem;line-height:1.3;color:var(--ink2);margin-top:1px}
+.row em{font-style:normal;color:var(--ink2);white-space:nowrap}
+.keep{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;position:relative;flex:none;border-radius:50%;transition:transform .35s var(--pop)}.keep:active{transform:scale(1.2)}
+.shelf{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:min(calc(100% - 52px),340px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;scrollbar-width:none;overscroll-behavior-x:contain}
+.shelf::-webkit-scrollbar{display:none}.sr{position:relative;scroll-snap-align:start}.sr .row .t{padding-right:50px}.sr .keep{position:absolute;right:6px;top:50%;margin:-22px 0 0}
+.hp{position:absolute;inset:0;cursor:pointer;border-radius:inherit}#hap{position:fixed;left:-60px;top:0;opacity:.01;pointer-events:none}
+
+/* ---------- map ---------- */
+#map{position:fixed;inset:0;overflow:hidden;-webkit-touch-callout:none;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#ground{position:absolute;inset:0;-webkit-mask:linear-gradient(transparent,#000 64px);mask:linear-gradient(transparent,#000 64px)}
+.ax{position:absolute;font-size:.765rem;font-weight:600;color:var(--ink2);pointer-events:none}
+.ax.n{top:calc(var(--top) + 64px);left:50%;transform:translateX(-50%)}.ax.s{bottom:calc(var(--foot) + 74px);left:50%;transform:translateX(-50%)}
+.ax.w{left:2px;top:50%;transform:translateY(-50%) rotate(-90deg);width:3.4em;text-align:center;margin-left:-1em}.ax.e{right:2px;top:50%;transform:translateY(-50%) rotate(90deg);width:3.4em;text-align:center;margin-right:-1em}
+#pins{position:absolute;inset:0}
+.pin{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);pointer-events:none;will-change:transform}
+.pin .pour{position:absolute;inset:0;transition:transform .45s var(--pop),box-shadow .3s;box-shadow:0 0 0 1.5px light-dark(#fff,#000)}
+.pin.new .pour{animation:drop-in .55s var(--pop) backwards;animation-delay:calc(var(--i)*18ms)}@keyframes drop-in{from{transform:scale(0)}}
+.pin.no .pour{opacity:.5}.pin span{position:absolute;left:50%;top:50%;white-space:nowrap;font-size:12.5px;line-height:16px;font-weight:500;color:var(--ink2);transition:opacity .25s}
+.pin.love span,.pin.top span{font-size:13.5px;font-weight:600;color:var(--ink)}.pin span.off{opacity:0}
+.pin.on{z-index:3}.pin.on .pour{transform:scale(1.3);box-shadow:0 0 0 2.5px light-dark(#fff,#1c1c1e),0 0 0 4.5px var(--ink),0 5px 14px #0004;opacity:1}.pin.on span{color:var(--ink);font-weight:700;opacity:1}
+.pin:focus-visible{outline-offset:8px;border-radius:50%}
+
+/* ---------- segmented control ---------- */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:20px;--n:0}
+.seg>i{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/2);border-radius:17px;background:light-dark(#fff,#6e6e73b3);box-shadow:0 1px 4px light-dark(#0000001f,#0000),0 0 0 .5px light-dark(#0000000d,#0000);transform:translateX(calc(var(--n)*100%));transition:transform .38s var(--spring)}
+.seg button{position:relative;height:34px;font-size:.882rem;font-weight:600;text-align:center;padding-inline:10px}
+#m-seg{position:fixed;top:calc(var(--top) + 12px);left:50%;transform:translateX(-50%);z-index:9;width:196px}
+
+/* ---------- sheet ---------- */
+#veil{position:fixed;inset:0;z-index:28;background:light-dark(#0003,#0008);opacity:0;pointer-events:none;touch-action:none}
+#sheet{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden}#sheet.on{visibility:visible}
+.panel{position:absolute;top:0;left:max(var(--i,0px),calc(50% - 320px));right:max(var(--i,0px),calc(50% - 320px));height:var(--h,60%);transform:translate3d(0,var(--y,100vh),0);border-radius:38px 38px var(--r,0px) var(--r,0px);overflow:hidden;pointer-events:auto;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 .5px var(--rim),0 10px 44px light-dark(#0000002e,#000000a6)}
+.panel::before{content:"";position:absolute;inset:0;background:var(--sheet);opacity:var(--a,1)}
+.in{position:relative;width:min(100vw,640px);margin-left:calc(var(--i,0px)*-1);height:100%;display:flex;flex-direction:column}
+.head{position:absolute;inset:0 0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;touch-action:none;z-index:2}
+.head::before{content:"";position:absolute;top:5px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--ink3)}
+.head b{position:absolute;inset:10px 74px 0;display:grid;place-items:center;font-weight:600;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden}.head b span{max-width:100%;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s}
+.rnd{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:light-dark(#ffffffd9,#76768047);box-shadow:0 0 0 .5px var(--rim),0 2px 10px light-dark(#00000014,#0000);transition:transform .35s var(--pop)}.rnd:active{transform:scale(1.1)}.rnd.go{background:var(--ink);color:var(--bg)}
+.pill{position:relative;min-height:34px;padding:4px 14px;border-radius:17px;background:var(--fill);font-size:.941rem;font-weight:600;transition:transform .35s var(--pop)}.pill::after{content:"";position:absolute;inset:-6px -4px}.pill:active{transform:scale(.95)}
+.in::before{content:"";position:absolute;inset:0 0 auto;height:86px;z-index:1;pointer-events:none;background:linear-gradient(var(--sheet) 58%,transparent);opacity:0;transition:opacity .2s}.in.moved::before{opacity:1}
+.scroll{flex:1;overflow:hidden auto;overscroll-behavior:contain;padding:66px var(--side) calc(var(--low) + 30px + var(--kb,0px))}
+.scroll.one{padding-top:20px}.half .scroll{overflow-y:hidden}
+.foot:empty{display:none}.foot{padding:8px var(--side) calc(max(var(--low),12px) + 6px)}
+
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;border-radius:25px;padding:6px 20px;font-weight:600;text-align:center;background:var(--fill);transition:transform .35s var(--pop),opacity .2s}.btn:active{transform:scale(.97);opacity:.75}
+.btn.main{background:var(--ink);color:var(--bg)}
+
+.hero{display:grid;justify-items:center;text-align:center;margin-bottom:20px}.hero h2{font-size:1.45rem;line-height:1.17;margin-top:13px;text-wrap:balance;padding-inline:12px}.hero p{color:var(--ink2);margin-top:4px}
+.face{position:relative;border-radius:50%}.face svg{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;padding:6px;border-radius:50%;background:light-dark(#fff,#48484a);box-shadow:0 0 0 .5px var(--rim),0 1px 4px #0002}
+.odds{text-align:center;margin-top:-2px}.odds h3{font-size:1.294rem;line-height:1.25;font-weight:700}.odds p{margin-top:5px;text-wrap:pretty}
+.sec{margin-top:26px}.sec>h3{margin-bottom:9px}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rb{position:relative;border-radius:22px;transition:transform .35s var(--pop)}.rb:active{transform:scale(.95)}
+.rb button{width:100%;min-height:72px;border-radius:22px;background:var(--fill);display:grid;justify-items:center;align-content:center;gap:4px;font-size:.882rem;font-weight:500;transition:background .2s,color .2s}.rb .ic{width:26px;height:26px;color:var(--ink2);--w:2.300;transition:color .2s}
+.rb [aria-checked=true]{background:var(--ink);color:var(--bg)}.rb [aria-checked=true] .ic{color:inherit;animation:beat .45s var(--pop)}@keyframes beat{from{transform:scale(.6)}}
+.place{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:8px}.place b{font-weight:600}
+.said{font-size:1.18rem;line-height:1.35;margin-top:14px;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:38px;padding:5px 15px;border-radius:19px;background:var(--fill);font-size:.941rem;transition:transform .35s var(--pop),background .2s}.chip:active{transform:scale(.95)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box{background:var(--fill);border-radius:26px;overflow:hidden}
+.box>*{position:relative}.box>*+*::before{content:"";position:absolute;top:0;left:18px;right:18px;height:.5px;background:var(--line)}
+.line{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:7px 18px;transition:background .3s}button.line:active{background:var(--press);transition:none}
+.line>span:first-of-type{flex:1}.line .ic.end{width:15px;height:15px;color:var(--ink3);--w:3;transition:transform .35s var(--spring)}.line[aria-expanded=true] .ic.end{transform:rotate(180deg)}
+.line input:not([switch]){flex:1.4;min-width:0;text-align:right;border:0;background:none;padding:6px 0;outline:0;color:var(--ink2)}.line input::placeholder,textarea::placeholder{color:var(--ink3);opacity:1}.line input:focus{color:var(--ink)}
+.line input[type=date][data-empty]::before{content:"Add";color:var(--ink2)}.line input[type=date][data-empty]::-webkit-datetime-edit,.line input[type=date][data-empty]::-webkit-date-and-time-value{display:none}.line input[type=date][data-empty]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0}
+.line input[type=date]{position:relative;flex:none;min-height:34px;padding:4px 11px;border-radius:17px;background:var(--fill);color:var(--ink);text-align:center;-webkit-appearance:none;appearance:none}
+.line select{flex:none;max-width:60%;border:0;background:none;color:var(--ink2);text-align:right;text-align-last:right;-webkit-appearance:none;appearance:none;padding:6px 0;outline:0}
+.red{color:var(--red)}
+textarea{display:block;width:100%;min-height:96px;border:0;background:none;resize:none;padding:15px 18px;outline:0;line-height:1.35}
+.noswitch input[switch]{appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;margin:0;transition:background .25s;flex:none}.noswitch input[switch]::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003;transition:transform .35s var(--spring)}.noswitch input[switch]:checked{background:light-dark(#34c759,#30d158)}.noswitch input[switch]:checked::after{transform:translateX(20px)}
+#pad{position:relative;height:270px;margin:2px 14px 14px;border-radius:16px;overflow:hidden;touch-action:none;cursor:grab;background:light-dark(#fff,#1c1c1e)}#pad .g{position:absolute;inset:0}#pad .ax{font-size:.706rem}#pad .ax.n{top:7px}#pad .ax.s{bottom:7px}
+#pad .pour{position:absolute;left:0;top:0;margin:calc(var(--s)/-2)}#pad .ghost{opacity:.32}#pad .me{box-shadow:0 0 0 2.5px light-dark(#fff,#000),0 0 0 4.5px var(--ink),0 5px 14px #0004}
+
+.vs{text-align:center;padding-top:12px}.vs h2{font-size:1.647rem;line-height:1.2}.vs .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 14px}
+.vs .rb button{min-height:208px;border-radius:30px;padding:20px 12px;gap:0;align-content:start;font-size:1rem;font-weight:600;line-height:1.25}.vs .rb{border-radius:30px}.vs .pour{margin:0 auto 15px}.vs small{font-weight:400;font-size:.882rem;color:var(--ink2);margin-top:4px;line-height:1.3}
+.done{animation:beat .5s var(--pop)}
+
+.field{display:flex;align-items:center;gap:7px;flex:1;height:44px;border-radius:22px;background:var(--fill);padding:0 6px 0 14px;margin-right:10px;color:var(--ink2)}.field .ic{width:20px;height:20px;--w:2.2}.field input{flex:1;border:0;background:none;outline:0;padding:0;height:44px;color:var(--ink);-webkit-appearance:none;appearance:none}.field input::placeholder{color:var(--ink2);opacity:1}.field input::-webkit-search-cancel-button{display:none}
+.field button{width:36px;height:44px;display:grid;place-items:center}.field button i{width:19px;height:19px;border-radius:50%;background:var(--ink3);display:grid;place-items:center}.field button .ic{width:11px;height:11px;--w:3.6;color:var(--sheet)}
+.bleed{margin-inline:calc(var(--side)*-1)}.bleed .row:active{background:var(--fill2)}
+.bleed h2{padding:18px var(--side) 2px}
+
+/* ---------- taste ---------- */
+.say{padding:0 var(--side)}.say+.say{margin-top:44px}.page .say h2{display:block;padding:0;text-wrap:balance}.say h2+p{margin-top:5px;color:var(--ink2)}.say .lead{font-size:1.294rem;line-height:1.3}.say .pill{margin-top:14px;min-height:38px;border-radius:19px;padding-inline:17px}.say .chips{margin-top:14px}
+.strip{position:relative;margin-top:20px}.strip .band{position:absolute;top:0;bottom:24px;border-radius:14px;background:var(--fill)}.strip .pour{position:absolute;left:0;top:0;margin:calc(var(--s)/-2)}.strip .off{opacity:.28}.strip b{position:absolute;bottom:0;font-size:.765rem;font-weight:400;color:var(--ink2);line-height:16px;white-space:nowrap}.strip b.k{font-weight:600;color:var(--ink)}
+.kinds{display:grid;grid-template-columns:auto 1fr auto;gap:13px 14px;align-items:center;margin-top:15px}.kinds .d{display:flex;flex-wrap:wrap;gap:4px}.kinds .off{opacity:.26}.kinds span:last-child,.kinds .c{color:var(--ink2);font-variant-numeric:tabular-nums;font-size:.941rem}
+.page>div>.box{margin:14px var(--side) 0}.page>div>.note{padding:10px calc(var(--side) + 18px) 0}#t-body>.box:first-of-type{margin-top:48px}
+.none{display:grid;justify-items:center;text-align:center;padding:0 40px;gap:6px}.none .ic{width:52px;height:52px;color:var(--ink3);margin-bottom:8px}.none p{color:var(--ink2);text-wrap:balance}.none .btn{width:auto;margin-top:16px;padding-inline:28px}.none .txt{margin-top:4px}
+#m-none{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#m-none>*{pointer-events:auto}.page .none{padding-top:16vh}
+
+.bar{text-align:left;padding-top:4px}.bar h2{font-size:2rem;line-height:1.14}.bar h3{color:var(--ink2);font-weight:600;margin-top:28px}.bar p{font-size:1.41rem;line-height:1.36;font-weight:500;margin-top:4px}.bar h2+p{margin-top:12px}
+.steps{display:grid;gap:22px;margin:28px 0 30px}.steps div{display:flex;gap:16px;align-items:center}.steps .ic{width:34px;height:34px;--w:1.6}.steps b{display:block;font-weight:600}.steps p{color:var(--ink2);margin-top:2px;font-size:.941rem}
+.first h2{font-size:1.85rem;line-height:1.15;margin-top:6px}.first h2+p{margin-top:9px;color:var(--ink2)}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--foot) + 76px);z-index:40;display:flex;align-items:center;gap:6px;min-height:48px;max-width:calc(100vw - 40px);padding:5px 20px;border-radius:24px;font-weight:500;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 0 0 .5px var(--rim),0 8px 30px var(--drop);transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .2s;white-space:nowrap}
+#toast.up{transform:translateX(-50%);opacity:1;pointer-events:auto}#toast button{font-weight:700;min-height:44px;padding:0 12px;margin-right:-14px}
+.tip{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:13px 8px 13px 16px;border-radius:22px;background:var(--fill)}.tip span{flex:1}.tip b{display:block;font-weight:600}.tip small{font-size:.882rem;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+@media (hover:hover){.row:hover{background:var(--fill)}}
+</style>
+</head>
+<body>
+<main id="main">
+<section class="tab" id="t-map" aria-label="Map">
+<div id="map"><div id="ground"></div><span class="ax n">Smooth</span><span class="ax s">Sharp</span><span class="ax w">Light</span><span class="ax e">Rich</span><div id="pins"></div></div>
+<div class="seg glass" id="m-seg" role="group" aria-label="Show on the map"><i></i><button type="button" data-a="view" data-v="had">Had</button><button type="button" data-a="view" data-v="next">To Try</button></div>
+<div id="m-none"></div>
+</section>
+<section class="tab page" id="t-had" hidden><h1>Whiskeys</h1><div id="h-body"></div></section>
+<section class="tab page" id="t-try" hidden><h1>To Try</h1><div id="y-saved"></div><div id="y-body"></div></section>
+<section class="tab page group" id="t-taste" hidden><h1>Taste</h1><div id="t-body"></div></section>
+</main>
+<div id="edge" aria-hidden="true"></div>
+<header id="top"><b id="top-t" aria-hidden="true"></b><div id="tools"></div></header>
+<div id="fade" aria-hidden="true"></div>
+<nav id="bar" aria-label="Main"><div class="glass" id="tabs"><i id="lens"></i>
+<button type="button" data-t="map"><svg class="ic f" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.8 8 4.8v12.5l-4.5 2zM9.8 4.8l4.4 2v12.5l-4.4-2zM16 6.8l4.5-2v12.5l-4.5 2z"/></svg><span>Map</span></button>
+<button type="button" data-t="had"><svg class="ic f" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 2.4h3.8a.5.5 0 0 1 .5.5v3.7c0 1.2.5 1.8 1.3 2.6 1.1 1.1 1.8 2.100 1.800 3.700v6.900a1.900 1.900 0 0 1-1.900 1.900H8.400a1.900 1.900 0 0 1-1.900-1.900v-6.900c0-1.600.700-2.600 1.800-3.700.800-.800 1.300-1.400 1.300-2.600V2.900a.5.5 0 0 1 .5-.5zM8.500 13.400v4.200h7v-4.200z"/></svg><span>Whiskeys</span></button>
+<button type="button" data-t="try"><svg class="ic f" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.100 3h9.800A2.100 2.100 0 0 1 19 5.100v15.100c0 .8-.9 1.200-1.500.8L12 17l-5.500 4c-.6.4-1.500 0-1.500-.8V5.100A2.100 2.100 0 0 1 7.100 3z"/></svg><span>To Try</span></button>
+<button type="button" data-t="taste"><svg class="ic f" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.400 4h15.200a1 1 0 0 1 1 1.100l-1.300 13.100A2 2 0 0 1 17.300 20H6.700a2 2 0 0 1-2-1.800L3.400 5.100A1 1 0 0 1 4.400 4zM5.500 5.900l.52 5.300h11.96l.52-5.300z"/></svg><span>Taste</span></button></div>
+<button type="button" class="glass" id="find" data-a="find" aria-label="Search whiskeys"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.700 4.300a6.400 6.400 0 1 1 0 12.800 6.400 6.400 0 0 1 0-12.800zM15.400 15.400l4.700 4.700"/></svg></button></nav>
+<div id="veil" data-a="close"></div>
+<div id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true" tabindex="-1"><div class="in"><div class="head" id="s-head"></div><div class="scroll" id="body"></div><div class="foot" id="s-foot"></div></div></div></div>
+<div id="toast" role="status"></div>
+<input type="checkbox" switch id="hap" tabindex="-1" aria-hidden="true">
+<input type="file" id="f-photo" accept="image/*" hidden>
+<input type="file" id="f-backup" accept=".json,application/json,text/plain" hidden>
+<script>
+{
+const CATALOG=`pappy15|Pappy Van Winkle 15|Pappy 15|Buffalo Trace|wb|107|15|3|94|12|pvw15 family reserve|btw
+pappy20|Pappy Van Winkle 20|Pappy 20|Buffalo Trace|wb|90.4|20|3|90|36|pvw20 family reserve|btw
+pappy23|Pappy Van Winkle 23|Pappy 23|Buffalo Trace|wb|95.6|23|3|92|48|pvw23 family reserve|btw
+rip10|Old Rip Van Winkle 10|Old Rip 10|Buffalo Trace|wb|107|10|3|62|37|orvw pappy 10|btw
+lotb|Van Winkle 12, Lot B|Lot B 12|Buffalo Trace|wb|90.4|12|3|76|8|special reserve pappy 12|btw
+vwrye|Van Winkle Family Reserve Rye 13|Van Winkle Rye|Buffalo Trace|ry|95.6|13|3|80|46|pappy rye|
+wgreen|Weller Special Reserve|Weller green|Buffalo Trace|wb|90|~6|2|30|10|green label wsr|btw
+wred|Weller Antique 107|Weller red|Buffalo Trace|wb|107|~7|2|44|45|red label owa old|btw
+weller12|Weller 12|Weller 12|Buffalo Trace|wb|90|12|3|56|10|black label|btw
+wwhite|Weller C.Y.P.B.|Weller white|Buffalo Trace|wb|95|8|3|46|14|white label cypb craft your perfect bourbon|btw
+wfull|Weller Full Proof|Weller Full Proof|Buffalo Trace|wb|114|~7|3|60|44|blue label wfp|btw
+wsingle|Weller Single Barrel|Weller orange|Buffalo Trace|wb|97|~7|3|50|18|orange label wsb|btw
+wlw|William Larue Weller|W.L. Weller|Buffalo Trace|wb|v129|12|3|94|42|wlw btac antique collection|btw
+btrace|Buffalo Trace|Buffalo Trace|Buffalo Trace|lb|90|~8|1|40|28|bt|bt1
+er10|Eagle Rare 10|Eagle Rare 10|Buffalo Trace|lb|90|10|2|56|24|er10|bt1
+er12|Eagle Rare 12|Eagle Rare 12|Buffalo Trace|lb|95|12|2|62|26|er12|bt1
+er17|Eagle Rare 17|Eagle Rare 17|Buffalo Trace|lb|101|17|3|88|32|btac antique collection er17|bt1
+taylor|E.H. Taylor Bottled in Bond|E.H. Taylor|Buffalo Trace|lb|100|~7|2|60|23|eht small batch colonel eh|bt1
+ehtsb|E.H. Taylor Single Barrel|Taylor Single Barrel|Buffalo Trace|lb|100|~8|3|64|26|eht colonel eh|bt1
+ehtbp|E.H. Taylor Barrel Proof|Taylor Barrel Proof|Buffalo Trace|lb|v129|~7|3|78|58|eht colonel eh|bt1
+eht4|E.H. Taylor Four Grain|Taylor Four Grain|Buffalo Trace|lb|100|12|3|76|24|eht colonel eh|
+ehtrye|E.H. Taylor Straight Rye|Taylor Rye|Buffalo Trace|ry|100||3|52|60|eht colonel eh|
+gts|George T. Stagg|George T. Stagg|Buffalo Trace|lb|v135|15|3|94|58|gts btac antique collection|bt1
+stagg|Stagg|Stagg|Buffalo Trace|lb|v130|~9|3|80|64|stagg jr junior|bt1
+handy|Thomas H. Handy Rye|Handy Rye|Buffalo Trace|ry|v127|6|3|70|78|thh btac sazerac|
+saz|Sazerac Rye|Sazerac Rye|Buffalo Trace|ry|90||1|38|52|baby saz|
+saz18|Sazerac 18 Rye|Sazerac 18|Buffalo Trace|ry|90|18|3|80|42|btac antique collection|
+blantons|Blanton’s Single Barrel|Blanton’s|Buffalo Trace|lb|93|~7|2|54|24|blantons single barrel|bt2
+bgold|Blanton’s Gold|Blanton’s Gold|Buffalo Trace|lb|103|~7|3|68|28|blantons|bt2
+sftb|Blanton’s Straight From the Barrel|Blanton’s SFTB|Buffalo Trace|lb|v128|~7|3|75|44|blantons|bt2
+bblack|Blanton’s Black|Blanton’s Black|Buffalo Trace|lb|80|~7|3|42|20|blantons takara|bt2
+etl|Elmer T. Lee|Elmer T. Lee|Buffalo Trace|lb|90|~8|3|54|20|etl|bt2
+rhf|Rock Hill Farms|Rock Hill Farms|Buffalo Trace|lb|100|~8|3|62|30|rhf|bt2
+hancock|Hancock’s President’s Reserve|Hancock’s|Buffalo Trace|lb|88.9||3|42|26|hancocks|bt2
+benchmark|Benchmark Old No. 8|Benchmark|Buffalo Trace|lb|80|~4|1|20|42|mcafee|bt1
+traveller|Traveller|Traveller|Buffalo Trace|am|90||1|24|14|traveler chris stapleton|
+willett8|Willett 8, barrel 548|Willett 8|Willett|wb|134|8|3|85|19|family estate wfe|
+willett9|Willett 9, barrel 2770|Willett 9|Willett|hb|131.6|9|3|78|60|family estate wfe|
+wwheat|Willett Wheated 8 Year|Willett wheated|Willett|wb|108|8|2|64|15|black bottle purple top|
+wpot|Willett Pot Still Reserve|Willett Pot Still|Willett|lb|94||1|44|34||
+wfeb|Willett Family Estate Bourbon|Willett Estate|Willett|hb|v125|~8|3|80|46|wfe single barrel purple top|
+wfer|Willett Family Estate Rye|Willett Estate Rye|Willett|ry|v112|~4|3|56|66|wfe green top|
+noah|Noah’s Mill|Noah’s Mill|Willett|lb|114.3||2|60|62|noahs|
+rowan|Rowan’s Creek|Rowan’s Creek|Willett|lb|100.1||2|46|48|rowans|
+jdrum|Johnny Drum Private Stock|Johnny Drum|Willett|lb|101||2|44|50||
+oldbard|Old Bardstown Bottled in Bond|Old Bardstown|Willett|lb|100||2|42|46||
+michters|Michter’s 10 Year Bourbon|Michter’s 10|Michter’s|lb|94.4|10|3|86|7|michters single barrel|
+mich1|Michter’s US*1 Bourbon|Michter’s Bourbon|Michter’s|lb|91.4||1|44|24|michters us1 small batch|
+mrye|Michter’s US*1 Rye|Michter’s Rye|Michter’s|ry|84.8||1|36|42|michters us1|
+mrye10|Michter’s 10 Year Rye|Michter’s 10 Rye|Michter’s|ry|92.8|10|3|70|40|michters|
+msour|Michter’s US*1 Sour Mash|Michter’s Sour Mash|Michter’s|am|86||2|40|24|michters us1|
+mamer|Michter’s US*1 American|Michter’s American|Michter’s|am|83.4||1|38|16|michters us1 unblended|
+mtoast|Michter’s Toasted Barrel|Michter’s Toasted|Michter’s|lb|91.4||3|54|28|michters us1|
+m20|Michter’s 20 Year Bourbon|Michter’s 20|Michter’s|lb|114.2|20|3|96|28|michters|
+bomb|Bomberger’s Declaration|Bomberger’s|Michter’s|lb|108||3|66|36|bombergers|
+shenk|Shenk’s Homestead|Shenk’s|Michter’s|am|91.2||3|58|28|shenks|
+ecsb|Elijah Craig Small Batch|Elijah Craig|Heaven Hill|lb|94|~8|1|50|36|ec|hh
+ecbp|Elijah Craig Barrel Proof|Elijah Craig BP|Heaven Hill|lb|v125|~11|2|82|60|ecbp|hh
+ectoast|Elijah Craig Toasted Barrel|Elijah Craig Toasted|Heaven Hill|lb|94||2|56|34|ec|hh
+ec18|Elijah Craig 18|Elijah Craig 18|Heaven Hill|lb|90|18|3|84|38|ec18 single barrel|hh
+ecrye|Elijah Craig Rye|Elijah Craig Rye|Heaven Hill|ry|94||1|44|50|ec|
+ewblack|Evan Williams Black|Evan Williams|Heaven Hill|lb|86|~5|1|24|42||hh
+ewbib|Evan Williams Bottled in Bond|Evan Williams BiB|Heaven Hill|lb|100|~4|1|36|46|white label|hh
+ewsb|Evan Williams Single Barrel|Evan Williams SB|Heaven Hill|lb|86.6|~8|2|44|28||hh
+mckenna|Henry McKenna 10|Henry McKenna 10|Heaven Hill|lb|100|10|2|60|46|bottled in bond|hh
+larceny|Larceny Small Batch|Larceny|Heaven Hill|wb|92|~6|1|34|26||hhw
+larcenybp|Larceny Barrel Proof|Larceny BP|Heaven Hill|wb|v122|~7|2|66|52|lbp|hhw
+oldfitz|Old Fitzgerald Bottled in Bond|Old Fitz BiB|Heaven Hill|wb|100|~10|3|74|22|decanter|hhw
+oldfitz7|Old Fitzgerald 7|Old Fitz 7|Heaven Hill|wb|100|7|2|46|26||hhw
+hh7|Heaven Hill 7 Bottled in Bond|Heaven Hill 7|Heaven Hill|lb|100|7|2|48|44||hh
+hhher|Heaven Hill Heritage Collection|HH Heritage|Heaven Hill|lb|v118|~18|3|92|46||
+bernheim|Bernheim Original Wheat|Bernheim|Heaven Hill|am|90|7|1|38|16|wheat whiskey|
+ritt|Rittenhouse Rye|Rittenhouse|Heaven Hill|ry|100|~4|1|46|62|bottled in bond|
+pikes|Pikesville Rye|Pikesville|Heaven Hill|ry|110|6|2|58|66||
+mellow|Mellow Corn|Mellow Corn|Heaven Hill|am|100|4|1|14|54||
+beam|Jim Beam White|Jim Beam|Jim Beam|lb|80|4|1|16|56||jb
+beamblack|Jim Beam Black 7|Jim Beam Black|Jim Beam|lb|90|7|1|36|38||jb
+bookers|Booker’s|Booker’s|Jim Beam|lb|v126|~7|2|76|74|bookers|jb
+bakers|Baker’s 7|Baker’s 7|Jim Beam|lb|107|7|2|62|56|bakers|jb
+kc9|Knob Creek 9|Knob Creek 9|Jim Beam|lb|100|9|1|58|50|kc small batch|jb
+kc12|Knob Creek 12|Knob Creek 12|Jim Beam|lb|100|12|2|70|42|kc|jb
+kc15|Knob Creek 15|Knob Creek 15|Jim Beam|lb|100|15|2|80|42|kc|jb
+kc18|Knob Creek 18|Knob Creek 18|Jim Beam|lb|100|18|3|84|44|kc|jb
+kcsb|Knob Creek Single Barrel|Knob Creek SB|Jim Beam|lb|120|9|2|72|62|kc|jb
+kcrye|Knob Creek Rye|Knob Creek Rye|Jim Beam|ry|100|7|1|46|58|kc|
+basil|Basil Hayden|Basil Hayden|Jim Beam|hb|80||1|26|34|basil haydens|jbh
+basil10|Basil Hayden 10|Basil Hayden 10|Jim Beam|hb|80|10|2|44|26|basil haydens|jbh
+ogd|Old Grand-Dad Bonded|Old Grand-Dad|Jim Beam|hb|100||1|44|62|ogd bottled in bond granddad|jbh
+ogd114|Old Grand-Dad 114|Old Grand-Dad 114|Jim Beam|hb|114||2|56|72|ogd granddad|jbh
+overholt|Old Overholt Bonded|Old Overholt|Jim Beam|ry|100|4|1|34|60||
+legent|Legent|Legent|Jim Beam|lb|94||1|48|34||
+makers|Maker’s Mark|Maker’s Mark|Maker’s Mark|wb|90|~6|1|34|20|makers|mm
+makers46|Maker’s Mark 46|Maker’s 46|Maker’s Mark|wb|94|~6|1|44|24|makers|mm
+makerscs|Maker’s Mark Cask Strength|Maker’s Cask|Maker’s Mark|wb|v110|~6|1|56|46|makers|mm
+makersca|Maker’s Mark Cellar Aged|Maker’s Cellar|Maker’s Mark|wb|112.1|~12|3|81|42|makers|mm
+wt81|Wild Turkey 81|Wild Turkey 81|Wild Turkey|lb|81||1|26|44|wt|wt
+wt101|Wild Turkey 101|Wild Turkey 101|Wild Turkey|lb|101|~7|1|48|56|wt|wt
+rarebreed|Wild Turkey Rare Breed|Rare Breed|Wild Turkey|lb|116.8|~8|1|62|64|wt|wt
+rr10|Russell’s Reserve 10|Russell’s 10|Wild Turkey|lb|90|10|1|54|36|russells|wt
+rrsb|Russell’s Reserve Single Barrel|Russell’s SB|Wild Turkey|lb|110|~9|2|70|52|russells|wt
+rr13|Russell’s Reserve 13|Russell’s 13|Wild Turkey|lb|114.8|13|3|88|46|russells|wt
+rr15|Russell’s Reserve 15|Russell’s 15|Wild Turkey|lb|117.2|15|3|92|48|russells|wt
+wtks|Wild Turkey Kentucky Spirit|Kentucky Spirit|Wild Turkey|lb|101||2|54|52|wt|wt
+rr6|Russell’s Reserve 6 Rye|Russell’s Rye|Wild Turkey|ry|90|6|1|42|52|russells|
+longb|Longbranch|Longbranch|Wild Turkey|lb|86||1|34|34|wild turkey|
+fry|Four Roses|Four Roses|Four Roses|hb|80||1|26|36|yellow label|
+frsb|Four Roses Small Batch|Four Roses SmB|Four Roses|hb|90||1|40|40||
+frsel|Four Roses Small Batch Select|Four Roses Select|Four Roses|hb|104||1|54|56||
+frsingle|Four Roses Single Barrel|Four Roses SB|Four Roses|hb|100|~8|1|54|54||
+frle|Four Roses Limited Edition|Four Roses LE|Four Roses|hb|v108|~14|3|86|46|small batch|
+of86|Old Forester 86|Old Forester|Brown-Forman|lb|86||1|30|42||of
+of100|Old Forester 100|Old Forester 100|Brown-Forman|lb|100||1|40|54|signature|of
+of1870|Old Forester 1870|Old Forester 1870|Brown-Forman|lb|90||1|38|36|original batch|of
+of1897|Old Forester 1897|Old Forester 1897|Brown-Forman|lb|100||2|46|46|bottled in bond|of
+of1910|Old Forester 1910|Old Forester 1910|Brown-Forman|lb|93||2|58|26|old fine|of
+of1920|Old Forester 1920|Old Forester 1920|Brown-Forman|lb|115||2|64|60|prohibition style|of
+ofbb|Old Forester Birthday Bourbon|Birthday Bourbon|Brown-Forman|lb|v95|~12|3|78|40|ofbb|of
+woodford|Woodford Reserve|Woodford|Brown-Forman|lb|90.4||1|42|42||of
+wfdo|Woodford Reserve Double Oaked|Woodford Double Oaked|Brown-Forman|lb|90.4||1|60|26||of
+wfrye|Woodford Reserve Rye|Woodford Rye|Brown-Forman|ry|90.4||1|34|56||
+wfbp|Woodford Reserve Batch Proof|Woodford BP|Brown-Forman|lb|v122||2|64|64|master’s collection|of
+kok|King of Kentucky|King of Kentucky|Brown-Forman|lb|v130|~16|3|94|52|kok|
+jack|Jack Daniel’s Old No. 7|Jack|Jack Daniel’s|tn|80|~5|1|16|82|jd black label jack daniels|jd
+gentleman|Gentleman Jack|Gentleman Jack|Jack Daniel’s|tn|80||1|20|52|jd jack daniels|jd
+jdsb|Jack Daniel’s Single Barrel|Jack Single Barrel|Jack Daniel’s|tn|94||1|36|62|jd jack daniels select|jd
+jdsbbp|Jack Daniel’s Single Barrel Barrel Proof|Jack Barrel Proof|Jack Daniel’s|tn|v130||2|58|82|jd sbbp jack daniels|jd
+jdbond|Jack Daniel’s Bonded|Jack Bonded|Jack Daniel’s|tn|100||1|36|70|jd jack daniels bottled in bond|jd
+jdtriple|Jack Daniel’s Triple Mash|Jack Triple Mash|Jack Daniel’s|am|100||1|34|60|jd jack daniels|
+jd10|Jack Daniel’s 10|Jack 10|Jack Daniel’s|tn|97|10|3|56|54|jd jack daniels|jd
+jd12|Jack Daniel’s 12|Jack 12|Jack Daniel’s|tn|107|12|3|66|56|jd jack daniels|jd
+jd14|Jack Daniel’s 14|Jack 14|Jack Daniel’s|tn|126.3|14|3|78|64|jd jack daniels|jd
+jdher|Jack Daniel’s Heritage Barrel|Jack Heritage|Jack Daniel’s|tn|100||2|50|56|jd jack daniels|jd
+sinatra|Jack Daniel’s Sinatra Select|Sinatra Select|Jack Daniel’s|tn|90||2|44|44|jd jack daniels|jd
+dickel8|George Dickel No. 8|Dickel No. 8|George Dickel|tn|80||1|22|40||gd
+dickel12|George Dickel No. 12|Dickel No. 12|George Dickel|tn|90||1|30|42||gd
+dickelbib|George Dickel Bottled in Bond|Dickel BiB|George Dickel|tn|100|~12|2|50|44||gd
+dickelb|George Dickel Bourbon 8|Dickel Bourbon|George Dickel|lb|90|8|1|36|34||gd
+dickel15|George Dickel 15 Year|Dickel 15|George Dickel|tn|v95|15|2|65|27|single barrel|gd
+nearest|Uncle Nearest 1856|Uncle Nearest 1856|Uncle Nearest|tn|100||1|42|42||
+nearest84|Uncle Nearest 1884|Uncle Nearest 1884|Uncle Nearest|tn|93||1|36|34||
+greenb|Nelson’s Green Brier|Green Brier|Nelson’s|tn|91||1|34|28|nelsons|
+belle|Belle Meade Sherry Cask|Belle Meade Sherry|Nelson’s|hb|90.4||2|54|28||
+pegleg|Peg Leg Porker|Peg Leg Porker|Peg Leg Porker|tn|90||1|28|66||
+s1792|1792 Small Batch|1792|Barton|lb|93.7||1|42|44||
+f1792|1792 Full Proof|1792 Full Proof|Barton|lb|125||2|66|60||
+w1792|1792 Sweet Wheat|1792 Sweet Wheat|Barton|wb|91.2||3|40|16||
+a1792|1792 Aged 12 Years|1792 12|Barton|lb|96.6|12|2|64|36||
+vob|Very Old Barton 100|Very Old Barton|Barton|lb|100||1|32|50|vob|
+angels|Angel’s Envy|Angel’s Envy|Angel’s Envy|lb|86.6||1|46|22|angels port|
+angelscs|Angel’s Envy Cask Strength|Angel’s Envy Cask|Angel’s Envy|lb|v118||3|68|46|angels|
+angelsrye|Angel’s Envy Rye|Angel’s Envy Rye|Angel’s Envy|ry|100||2|42|40|angels rum|
+bulleit|Bulleit|Bulleit|Bulleit|hb|90|~6|1|30|52||
+bulleit10|Bulleit 10|Bulleit 10|Bulleit|hb|91.2|10|1|44|44||
+bulleitrye|Bulleit Rye|Bulleit Rye|Bulleit|ry|90||1|28|62||
+barrell|Barrell Bourbon|Barrell Bourbon|Barrell|lb|v115||2|68|56|barrel craft spirits|
+dovetail|Barrell Dovetail|Dovetail|Barrell|am|v123||2|70|52||
+seagrass|Barrell Seagrass|Seagrass|Barrell|ry|v119||2|62|58||
+hwdouble|High West Double Rye|High West Double Rye|High West|ry|92||1|32|64||
+hwrend|High West Rendezvous Rye|High West Rendezvous|High West|ry|92||2|46|56||
+hwbour|High West Bourbon|High West Bourbon|High West|lb|92||1|34|44|american prairie|
+hwmwnd|High West A Midwinter Night’s Dram|Midwinter Night’s Dram|High West|ry|98.6||3|68|44|mwnd|
+hwcamp|High West Campfire|High West Campfire|High West|pk|92||2|44|68||
+wp10|WhistlePig 10|WhistlePig 10|WhistlePig|ry|100|10|1|52|60|whistle pig|
+wp12|WhistlePig 12 Old World|WhistlePig 12|WhistlePig|ry|86|12|2|56|44|whistle pig|
+wp15|WhistlePig 15|WhistlePig 15|WhistlePig|ry|92|15|2|68|44|whistle pig|
+wppb|WhistlePig PiggyBack Rye|PiggyBack|WhistlePig|ry|96.6|6|1|40|60|whistle pig|
+newriff|New Riff Bourbon|New Riff|New Riff|hb|100|4|1|44|60|bottled in bond|
+wtrail|Wilderness Trail Wheated|Wilderness Trail|Wilderness Trail|wb|100||2|48|32||
+rhdare|Rabbit Hole Dareringer|Dareringer|Rabbit Hole|wb|93||2|52|28|sherry|
+penelope|Penelope Architect|Penelope|Penelope|lb|104||2|48|40||
+smokew|Smoke Wagon Uncut Unfiltered|Smoke Wagon|Smoke Wagon|hb|v115||2|62|60||
+remus|Remus Repeal Reserve|Remus Repeal|Remus|hb|100||2|66|50|george|
+garrison|Garrison Brothers Small Batch|Garrison Brothers|Garrison Brothers|wb|94||2|52|56|texas|
+stillaustin|Still Austin The Musician|Still Austin|Still Austin|hb|98.4||1|46|50|texas|
+calumet15|Calumet Farm 15|Calumet 15|Calumet Farm|lb|105|15|2|74|36||
+blade|Blade and Bow|Blade and Bow|Blade and Bow|lb|91||1|42|26||
+harper15|I.W. Harper 15|I.W. Harper 15|I.W. Harper|lb|86|15|2|68|22|iw|
+jeffvsb|Jefferson’s Very Small Batch|Jefferson’s|Jefferson’s|lb|82.3||1|34|26|jeffersons|
+jeffres|Jefferson’s Reserve|Jefferson’s Reserve|Jefferson’s|lb|90.2||1|44|28|jeffersons|
+jeffocean|Jefferson’s Ocean|Jefferson’s Ocean|Jefferson’s|lb|90||2|46|32|jeffersons aged at sea|
+widow|Widow Jane 10|Widow Jane 10|Widow Jane|lb|91|10|1|48|40||
+kyowl|Kentucky Owl Confiscated|Kentucky Owl|Kentucky Owl|lb|96.4||2|52|44||
+bardorig|Bardstown Origin Bourbon|Bardstown Origin|Bardstown|lb|96|6|1|42|44|bbco|
+westland|Westland American Oak|Westland|Westland|am|92||1|42|32|single malt|
+balcones|Balcones Texas 1|Balcones|Balcones|am|106||2|60|62|single malt|
+stran|Stranahan’s Original|Stranahan’s|Stranahan’s|am|94|4|1|40|42|stranahans colorado|
+redemption|Redemption Rye|Redemption Rye|Redemption|ry|92||1|28|60||
+greenriver|Green River|Green River|Green River|lb|90||1|34|44||
+woodinville|Woodinville Bourbon|Woodinville|Woodinville|hb|90|5|1|44|36||
+jameson|Jameson|Jameson|Midleton|ir|80||1|24|28||
+jamesonbb|Jameson Black Barrel|Jameson Black Barrel|Midleton|ir|80||1|40|24||
+jameson18|Jameson 18|Jameson 18|Midleton|ir|92|18|2|66|20||
+rb12|Redbreast 12|Redbreast 12|Midleton|ir|80|12|1|54|22|red breast|
+rb12cs|Redbreast 12 Cask Strength|Redbreast 12 Cask|Midleton|ir|v115|12|2|70|44|red breast|
+rb15|Redbreast 15|Redbreast 15|Midleton|ir|92|15|2|66|22|red breast|
+red21|Redbreast 21|Redbreast 21|Midleton|ir|92|21|2|79|18|red breast|
+rb27|Redbreast 27|Redbreast 27|Midleton|ir|v108|27|3|90|28|red breast|
+rblus|Redbreast Lustau|Redbreast Lustau|Midleton|ir|92||2|64|24|red breast sherry|
+greenspot|Green Spot|Green Spot|Midleton|ir|80||1|40|22||
+yellowspot|Yellow Spot 12|Yellow Spot|Midleton|ir|92|12|2|56|26||
+redspot|Red Spot 15|Red Spot|Midleton|ir|92|15|2|66|24||
+bluespot|Blue Spot 7|Blue Spot|Midleton|ir|v117|7|3|62|46||
+midleton|Midleton Very Rare|Midleton Very Rare|Midleton|ir|80||2|60|16|mvr middleton|
+powersjl|Powers John’s Lane 12|Powers John’s Lane|Midleton|ir|92|12|2|60|36|johns|
+powers|Powers Gold|Powers|Midleton|ir|86.4||1|30|36||
+bush|Bushmills Original|Bushmills|Bushmills|ir|80||1|20|30||
+blackbush|Black Bush|Black Bush|Bushmills|ir|80||1|40|20||
+bush10|Bushmills 10|Bushmills 10|Bushmills|ir|80|10|1|36|16||
+bush12|Bushmills 12|Bushmills 12|Bushmills|ir|80|12|1|44|16||
+bush16|Bushmills 16|Bushmills 16|Bushmills|ir|80|16|2|56|12||
+bush21|Bushmills 21|Bushmills 21|Bushmills|ir|80|21|3|68|7|madeira|
+bush25|Bushmills 25|Bushmills 25|Bushmills|ir|92|25|3|76|14||
+bush30|Bushmills 30|Bushmills 30|Bushmills|ir|92|30|3|82|16||
+teeling|Teeling Small Batch|Teeling|Teeling|ir|92||1|38|28||
+tully|Tullamore D.E.W.|Tullamore D.E.W.|Tullamore|ir|80||1|20|26|dew|
+tully14|Tullamore D.E.W. 14|Tullamore 14|Tullamore|ir|82.6|14|2|46|18|dew|
+tully18|Tullamore D.E.W. 18|Tullamore 18|Tullamore|ir|82.6|18|2|56|18|dew|
+knap12|Knappogue Castle 12|Knappogue 12|Knappogue|ir||12|1|40|14||
+knap16|Knappogue Castle 16|Knappogue 16|Knappogue|ir||16|2|56|18|sherry|
+writers|Writers’ Tears|Writers’ Tears|Writers’ Tears|ir|80||1|38|22|writers|
+connemara|Connemara Peated|Connemara|Connemara|pk|80||1|34|66|irish|
+tyrc16|Tyrconnell 16|Tyrconnell 16|Tyrconnell|ir|92|16|2|56|18||
+proper|Proper No. Twelve|Proper No. Twelve|Proper|ir|80||1|14|36|mcgregor 12|
+slane|Slane|Slane|Slane|ir|80||1|28|24||
+oban|Oban 14|Oban|Oban|pk|86|14|1|50|64||
+obande|Oban Distillers Edition|Oban Distillers|Oban|pk|86||2|56|54||
+mac12|Macallan 12|Macallan 12|Macallan|sc|86|12|1|32|50|mccallan sherry oak|
+mac12dc|Macallan 12 Double Cask|Macallan Double Cask|Macallan|sc|86|12|1|36|38|mccallan|
+mac15|Macallan 15 Double Cask|Macallan 15|Macallan|sc|86|15|2|48|36|mccallan|
+mac18|Macallan 18 Sherry Oak|Macallan 18|Macallan|sc|86|18|3|74|34|mccallan|
+glenlivet12|Glenlivet 12|Glenlivet 12|Glenlivet|sc|80|12|1|28|24||
+glenlivet15|Glenlivet 15|Glenlivet 15|Glenlivet|sc|80|15|1|42|26|french oak|
+glenlivet18|Glenlivet 18|Glenlivet 18|Glenlivet|sc||18|2|56|26||
+gfid12|Glenfiddich 12|Glenfiddich 12|Glenfiddich|sc|80|12|1|28|26||
+gfid14|Glenfiddich 14 Bourbon Barrel|Glenfiddich 14|Glenfiddich|sc|86|14|1|36|26||
+gfid15|Glenfiddich 15 Solera|Glenfiddich 15|Glenfiddich|sc|80|15|1|44|24||
+gfid18|Glenfiddich 18|Glenfiddich 18|Glenfiddich|sc|80|18|2|54|26||
+gfid21|Glenfiddich 21 Gran Reserva|Glenfiddich 21|Glenfiddich|sc|80|21|2|62|18|rum|
+gdron12|GlenDronach 12|GlenDronach 12|GlenDronach|sc|86|12|1|54|34|sherry|
+gdron15|GlenDronach 15|GlenDronach 15|GlenDronach|sc|92|15|2|68|34|revival sherry|
+gdron18|GlenDronach 18|GlenDronach 18|GlenDronach|sc|92|18|2|76|32|allardice sherry|
+gdron21|GlenDronach 21|GlenDronach 21|GlenDronach|sc|96|21|3|82|32|parliament sherry|
+gfar12|Glenfarclas 12|Glenfarclas 12|Glenfarclas|sc|86|12|1|46|36|sherry|
+gfar17|Glenfarclas 17|Glenfarclas 17|Glenfarclas|sc|86|17|2|62|32|sherry|
+gfar25|Glenfarclas 25|Glenfarclas 25|Glenfarclas|sc|86|25|2|72|30|sherry|
+gfar105|Glenfarclas 105|Glenfarclas 105|Glenfarclas|sc|120||2|64|64|sherry|
+aber12|Aberlour 12|Aberlour 12|Aberlour|sc||12|1|44|32|sherry|
+abunadh|Aberlour A’bunadh|A’bunadh|Aberlour|sc|v121||2|78|58|abunadh sherry|
+balv12|Balvenie 12 DoubleWood|Balvenie 12|Balvenie|sc|86|12|1|42|26|double wood|
+balv14|Balvenie 14 Caribbean Cask|Balvenie 14|Balvenie|sc|86|14|1|44|22|rum|
+balv21|Balvenie 21 PortWood|Balvenie 21|Balvenie|sc|86|21|3|70|20|port wood|
+dalm12|Dalmore 12|Dalmore 12|Dalmore|sc|80|12|1|44|28||
+dalm15|Dalmore 15|Dalmore 15|Dalmore|sc|80|15|2|56|26||
+dalm18|Dalmore 18|Dalmore 18|Dalmore|sc|86|18|3|66|26||
+gmor|Glenmorangie Original|Glenmorangie|Glenmorangie|sc||12|1|30|22|10|
+gmorlas|Glenmorangie Lasanta|Glenmorangie Lasanta|Glenmorangie|sc|86|12|1|44|26|sherry|
+gmorqr|Glenmorangie Quinta Ruban|Quinta Ruban|Glenmorangie|sc|92|14|1|50|28|port|
+gmorsig|Glenmorangie Signet|Signet|Glenmorangie|sc|92||2|68|26||
+gmor18|Glenmorangie 18|Glenmorangie 18|Glenmorangie|sc|86|18|2|56|20||
+hp12|Highland Park 12|Highland Park 12|Highland Park|pk|86|12|1|44|56||
+hp18|Highland Park 18|Highland Park 18|Highland Park|pk|86|18|2|64|50||
+spring10|Springbank 10|Springbank 10|Springbank|pk|92|10|3|54|64|campbeltown|
+spring15|Springbank 15|Springbank 15|Springbank|pk|92|15|3|66|58|campbeltown|
+talisker|Talisker 10|Talisker 10|Talisker|pk|91.6|10|1|44|78||
+lag16|Lagavulin 16|Lagavulin 16|Lagavulin|pk|86|16|1|66|88|islay|
+lag8|Lagavulin 8|Lagavulin 8|Lagavulin|pk|96|8|1|48|86|islay|
+laph10|Laphroaig 10|Laphroaig 10|Laphroaig|pk|86|10|1|48|94|islay|
+laphqc|Laphroaig Quarter Cask|Laphroaig Quarter|Laphroaig|pk|96||1|52|92|islay|
+ardbeg|Ardbeg 10|Ardbeg 10|Ardbeg|pk|92|10|1|50|94|islay|
+uigeadail|Ardbeg Uigeadail|Uigeadail|Ardbeg|pk|108.4||2|68|90|islay|
+corry|Ardbeg Corryvreckan|Corryvreckan|Ardbeg|pk|114.2||2|64|94|islay|
+bow12|Bowmore 12|Bowmore 12|Bowmore|pk|80|12|1|40|72|islay|
+bow15|Bowmore 15|Bowmore 15|Bowmore|pk|86|15|2|54|66|islay|
+caolila|Caol Ila 12|Caol Ila 12|Caol Ila|pk|86|12|1|40|80|islay|
+laddie|Bruichladdich Classic Laddie|Classic Laddie|Bruichladdich|sc|100||1|36|38|islay|
+portch|Port Charlotte 10|Port Charlotte|Bruichladdich|pk|100|10|1|48|84|islay|
+bunna12|Bunnahabhain 12|Bunnahabhain 12|Bunnahabhain|sc|92.6|12|1|50|34|islay|
+bunna18|Bunnahabhain 18|Bunnahabhain 18|Bunnahabhain|sc|92.6|18|2|70|30|islay|
+kilchoman|Kilchoman Machir Bay|Machir Bay|Kilchoman|pk|92||1|42|84|islay|
+jwred|Johnnie Walker Red|Johnnie Red|Johnnie Walker|pk|80||1|14|60|jw|
+jwblack|Johnnie Walker Black|Johnnie Black|Johnnie Walker|pk|80|12|1|32|50|jw|
+jwdouble|Johnnie Walker Double Black|Johnnie Double Black|Johnnie Walker|pk|80||1|34|62|jw|
+jwgreen|Johnnie Walker Green|Johnnie Green|Johnnie Walker|pk|86|15|1|46|44|jw|
+jwgold|Johnnie Walker Gold|Johnnie Gold|Johnnie Walker|sc|80||1|34|28|jw|
+jw18|Johnnie Walker 18|Johnnie 18|Johnnie Walker|sc|80|18|1|46|30|jw|
+jwblue|Johnnie Walker Blue|Johnnie Blue|Johnnie Walker|sc|80||2|60|30|jw|
+monkey|Monkey Shoulder|Monkey Shoulder|Monkey Shoulder|sc|86||1|28|26||
+chivas12|Chivas Regal 12|Chivas 12|Chivas|sc|80|12|1|24|28||
+chivas18|Chivas Regal 18|Chivas 18|Chivas|sc|80|18|1|46|24||
+dewars|Dewar’s White Label|Dewar’s|Dewar’s|sc|80||1|14|38|dewars|
+grouse|Famous Grouse|Famous Grouse|Famous Grouse|sc|80||1|18|38||
+hedonism|Compass Box Hedonism|Hedonism|Compass Box|sc|92||2|41|8|grain|
+spicetree|Compass Box Spice Tree|Spice Tree|Compass Box|sc|92||2|44|40||
+craig13|Craigellachie 13|Craigellachie 13|Craigellachie|sc|92|13|1|42|46||
+mortlach16|Mortlach 16|Mortlach 16|Mortlach|sc|86.8|16|2|62|36||
+clynelish|Clynelish 14|Clynelish 14|Clynelish|sc|92|14|2|44|34||
+arran10|Arran 10|Arran 10|Arran|sc|92|10|1|36|30||
+dalwhinnie|Dalwhinnie 15|Dalwhinnie 15|Dalwhinnie|sc|86|15|1|38|30||
+cragg|Cragganmore 12|Cragganmore 12|Cragganmore|sc|80|12|1|38|38||
+auch12|Auchentoshan 12|Auchentoshan 12|Auchentoshan|sc|80|12|1|30|22||
+auch3|Auchentoshan Three Wood|Three Wood|Auchentoshan|sc|86||1|46|30||
+pult12|Old Pulteney 12|Old Pulteney 12|Old Pulteney|sc||12|1|34|40||
+yama12|Yamazaki 12|Yamazaki 12|Suntory|jp|86|12|3|52|26||
+yama18|Yamazaki 18|Yamazaki 18|Suntory|jp|86|18|3|82|30||
+haku12|Hakushu 12|Hakushu 12|Suntory|jp|86|12|3|36|42||
+hibiki|Hibiki Harmony|Hibiki Harmony|Suntory|jp|86||2|42|16||
+hibiki17|Hibiki 17|Hibiki 17|Suntory|jp|86|17|3|66|16||
+hibiki21|Hibiki 21|Hibiki 21|Suntory|jp|86|21|3|82|16||
+toki|Suntory Toki|Toki|Suntory|jp|86||1|22|26||
+nikkafb|Nikka From the Barrel|Nikka From the Barrel|Nikka|jp|102.8||2|58|40||
+nikkacg|Nikka Coffey Grain|Nikka Coffey Grain|Nikka|jp|90||2|40|16|corn|
+nikkacm|Nikka Coffey Malt|Nikka Coffey Malt|Nikka|jp|90||2|46|22||
+yoichi|Nikka Yoichi|Yoichi|Nikka|pk|90||2|48|62|japanese|
+miyagikyo|Nikka Miyagikyo|Miyagikyo|Nikka|jp|90||2|44|26||
+ichiro|Ichiro’s Malt and Grain|Ichiro’s Malt|Chichibu|jp|93||2|44|28|ichiros|
+hakata|Hakata 16 Sherry Cask|Hakata 16|Hakata|jp|84|16|2|74|31|barley koji|
+hakata12|Hakata 12 Sherry Cask|Hakata 12|Hakata|jp|84|12|2|62|32|barley koji|
+iwai|Mars Iwai|Mars Iwai|Mars|jp|80||1|24|28||
+kavclassic|Kavalan Classic|Kavalan|Kavalan|wo|||1|42|28|taiwan single malt|
+kavsherry|Kavalan Solist Sherry|Kavalan Solist Sherry|Kavalan|wo|v115||2|82|54|taiwan|
+amrut|Amrut Fusion|Amrut Fusion|Amrut|pk|100||1|52|62|india|
+starward|Starward Nova|Starward Nova|Starward|wo|82||1|42|26|australia red wine|
+crown|Crown Royal|Crown Royal|Crown Royal|wo|80||1|22|22|canadian|
+lot40|Lot No. 40 Rye|Lot No. 40|Lot 40|ry|86||1|40|58|canadian|
+encantada|L’Encantada XO Armagnac|L’Encantada XO|L’Encantada|br|v93||2|90|25|lencantada brandy|
+hennvsop|Hennessy V.S.O.P.|Hennessy V.S.O.P.|Hennessy|br|80||1|40|30|cognac|
+hennxo|Hennessy X.O.|Hennessy X.O.|Hennessy|br|80||2|66|24|cognac|
+remyxo|Rémy Martin XO|Rémy Martin XO|Rémy Martin|br|80||2|66|18|cognac remy|
+foursquare|Foursquare Epilogue|Foursquare|Foursquare|rm|114|19|2|93|37|barbados rum|
+zacapa|Ron Zacapa 23|Zacapa 23|Zacapa|rm|80||1|46|10|rum|
+eldorado15|El Dorado 15|El Dorado 15|El Dorado|rm|86|15|1|62|18|rum|
+appleton21|Appleton Estate 21|Appleton 21|Appleton|rm|86|21|2|72|24|rum|`;
+const G={"map":["f","M3.5 6.8 8 4.8v12.5l-4.5 2zM9.8 4.8l4.4 2v12.5l-4.4-2zM16 6.8l4.5-2v12.5l-4.5 2z"],"bottle":["f","M10.1 2.4h3.8a.5.5 0 0 1 .5.5v3.7c0 1.2.5 1.8 1.3 2.6 1.1 1.1 1.8 2.100 1.800 3.700v6.900a1.900 1.900 0 0 1-1.900 1.900H8.400a1.900 1.900 0 0 1-1.900-1.900v-6.900c0-1.600.700-2.600 1.800-3.700.800-.800 1.300-1.400 1.300-2.600V2.900a.5.5 0 0 1 .5-.5zM8.500 13.400v4.200h7v-4.200z"],"glass":["f","M4.400 4h15.200a1 1 0 0 1 1 1.100l-1.300 13.100A2 2 0 0 1 17.300 20H6.700a2 2 0 0 1-2-1.800L3.400 5.100A1 1 0 0 1 4.400 4zM5.500 5.900l.52 5.300h11.96l.52-5.300z"],"bookmark":["s","M7.200 3.900h9.600a1.300 1.300 0 0 1 1.300 1.300v14.700L12 15.500l-6.100 4.400V5.200a1.300 1.300 0 0 1 1.300-1.300z"],"bookmarkF":["f","M7.100 3h9.800A2.100 2.100 0 0 1 19 5.100v15.100c0 .8-.9 1.200-1.500.8L12 17l-5.500 4c-.6.4-1.500 0-1.500-.8V5.100A2.100 2.100 0 0 1 7.100 3z"],"search":["s","M10.700 4.300a6.400 6.400 0 1 1 0 12.800 6.400 6.400 0 0 1 0-12.800zM15.400 15.400l4.700 4.700"],"plus":["s","M12 4.800v14.400M4.800 12h14.400"],"x":["s","M6.300 6.300l11.400 11.400M17.700 6.300L6.300 17.700"],"check":["s","M5 12.800l4.500 4.500L19 6.900"],"heart":["f","M12 20.600c-.3 0-.6-.1-.9-.3C6.400 17 3 13.600 3 9.500 3 6.600 5.200 4.400 7.900 4.400c1.700 0 3.200.9 4.100 2.300.9-1.400 2.400-2.300 4.100-2.300 2.700 0 4.900 2.200 4.900 5.100 0 4.100-3.400 7.500-8.100 10.800-.3.200-.6.300-.9.300z"],"left":["s","M14.800 4.800L7.600 12l7.200 7.200"],"right":["s","M9.200 4.800l7.200 7.200-7.200 7.200"],"down":["s","M4.800 9.200l7.200 7.200 7.200-7.200"],"filter":["s","M4 7.500h16M7.200 12.300h9.600M10.300 17.100h3.400"],"share":["s","M8.300 9.600H7.200a2 2 0 0 0-2 2v6.700a2 2 0 0 0 2 2h9.600a2 2 0 0 0 2-2v-6.700a2 2 0 0 0-2-2h-1.100M12 14.300V3.700M8.700 6.800L12 3.500l3.300 3.300"],"addbox":["s","M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM12 8.300v7.400M8.300 12h7.400"],"dots":["f","M5.300 10.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600zM12 10.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600zM18.700 10.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"],"camera":["f","M9.600 4.800h4.800c.6 0 1.100.3 1.400.8l1 1.600h2.400A1.800 1.800 0 0 1 21 9v8.400a1.800 1.800 0 0 1-1.800 1.800H4.800A1.800 1.800 0 0 1 3 17.400V9a1.800 1.800 0 0 1 1.800-1.800h2.400l1-1.600c.3-.5.8-.8 1.400-.8zM12 9.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600zM12 10.900a2.100 2.100 0 1 1 0 4.200 2.100 2.100 0 0 1 0-4.200z"],"up":["s","M12 14.800V4.300M7.900 8.200L12 4.100l4.100 4.100M4.600 14.600v3a2.200 2.200 0 0 0 2.200 2.200h10.400a2.200 2.200 0 0 0 2.200-2.200v-3"],"in":["s","M12 4.200v10.500M7.900 10.800l4.100 4.100 4.100-4.100M4.600 14.600v3a2.200 2.200 0 0 0 2.200 2.200h10.400a2.200 2.200 0 0 0 2.200-2.200v-3"],"table":["s","M6 4.800h12a1.900 1.900 0 0 1 1.900 1.900v10.600a1.900 1.900 0 0 1-1.900 1.900H6a1.900 1.900 0 0 1-1.900-1.900V6.700A1.900 1.900 0 0 1 6 4.800zM4.100 9.600h15.800M4.100 14.400h15.800M10 9.600v9.600"],"drop":["f","M12 2.900c.4 0 .7.2.9.5 3 3.900 5.700 7.200 5.700 10.900a6.600 6.600 0 0 1-13.200 0c0-3.700 2.700-7 5.700-10.900.2-.3.500-.5.900-.5z"],"person":["f","M12 3.600a4.100 4.100 0 1 1 0 8.200 4.100 4.100 0 0 1 0-8.200zM12 13.600c4.400 0 8 2.600 8 5.400 0 1-.8 1.700-1.800 1.700H5.800C4.800 20.700 4 20 4 19c0-2.800 3.600-5.400 8-5.400z"],"trash":["s","M4.800 6.800h14.400M9.300 6.600V5.200a1.300 1.300 0 0 1 1.300-1.300h2.800a1.300 1.300 0 0 1 1.300 1.300v1.400M6.600 7l.8 11.300a1.900 1.900 0 0 0 1.900 1.800h5.400a1.900 1.900 0 0 0 1.900-1.800L17.400 7"]};
+/* recipe: name, and the wider family it belongs to */
+const R={wb:'Wheated bourbon',lb:'Bourbon',hb:'High rye bourbon',ry:'Rye',tn:'Tennessee whiskey',ir:'Irish whiskey',sc:'Scotch',pk:'Smoky whisky',jp:'Japanese whisky',am:'Other American',wo:'World whisky',br:'Brandy',rm:'Rum'};
+const FAR={wblb:1,wbhb:1.4,lbhb:.8,lbtn:1,wbtn:1.2,hbtn:1.1,lbry:1.6,hbry:1,wbry:2.2,tnry:1.4,lbam:.8,wbam:.8,hbam:.9,tnam:.9,ryam:1.3,irsc:.8,irjp:.7,scjp:.6,irpk:1.8,scpk:1.4,jppk:1.6,irwo:.8,scwo:.8,jpwo:.8,pkwo:1.6,brrm:1.6};
+const far=(a,b)=>a===b?0:FAR[a+b]??FAR[b+a]??(/br|rm/.test(a+b)?2.5:2.2);
+const num=v=>v==null||v===''?null:+String(v).replace(/[^\d.]/g,'')||null;
+const ageOf=x=>num(x.age)??(/wb|lb|hb|tn|am|ry/.test(x.r)?6:9),proofOf=x=>num(x.proof)??90;
+const Y={love:1,fine:.3,no:0};
+/* how alike two bottles are, 0 to 1 */
+const alike=(a,b)=>{const same=a.mash&&a.mash===b.mash,k=same?0:far(a.r,b.r),h=same?0:a.house===b.house?.15:.5,
+ t=1.5*Math.log(ageOf(a)/ageOf(b)),p=(proofOf(a)-proofOf(b))/13,d=(a.d-b.d)/32,c=(a.b-b.b)/32;return Math.exp(-(k*k+h*h+t*t+p*p+d*d+c*c)/1.15)};
+/* where the map says love starts: a plain logistic fit that begins at my first guess and moves with the scores */
+const PRIOR=[-.43,1.79,1.79];
+const fit=L=>{let w=[...PRIOR];const s=.55;for(let n=0;n<12;n++){const g=[0,1,2].map(i=>(w[i]-PRIOR[i])*s),H=[[s,0,0],[0,s,0],[0,0,s]];
+ for(const o of L){const v=[1,(o.d-60)/25,-(o.b-30)/25],q=1/(1+Math.exp(-(w[0]+w[1]*v[1]+w[2]*v[2]))),e=q-Y[o.v],z=Math.max(q*(1-q),.02);for(let i=0;i<3;i++){g[i]+=e*v[i];for(let j=0;j<3;j++)H[i][j]+=z*v[i]*v[j]}}
+ const [[a,b,c],[d,e,f],[h,i,j]]=H,D=a*(e*j-f*i)-b*(d*j-f*h)+c*(d*i-e*h);
+ const inv=[[e*j-f*i,c*i-b*j,b*f-c*e],[f*h-d*j,a*j-c*h,c*d-a*f],[d*i-e*h,b*h-a*i,a*e-b*d]];
+ const st=inv.map(r=>(r[0]*g[0]+r[1]*g[1]+r[2]*g[2])/D);w=w.map((x,k)=>x-st[k]);if(Math.abs(st[0])+Math.abs(st[1])+Math.abs(st[2])<1e-4)break}return w};
+const onMap=(w,o)=>1/(1+Math.exp(-(w[0]+w[1]*(o.d-60)/25-w[2]*(o.b-30)/25)));
+/* a style's running bias, plus any lean you've stated outright */
+let SAID={};const MALT=/ir|sc|pk|jp|wo/;
+const bias=(r,L,w)=>{const own=L.filter(o=>o.r===r),e=own.reduce((t,o)=>t+Y[o.v]-onMap(w,o),0);return e/(own.length+2)+(SAID[r]||0)*2/(own.length+2)};
+/* thresholds that split one style cleanly: every love has at least this proof and this age, and nothing else does */
+const splitOf=(r,L)=>{const G=L.filter(o=>o.r===r),yes=G.filter(o=>o.v==='love'),no=G.filter(o=>o.v!=='love');if(yes.length<2||no.length<2||G.length<5)return null;
+ const P=Math.min(...yes.map(proofOf)),A=Math.min(...yes.map(ageOf)),useP=no.some(o=>proofOf(o)<P),useA=no.some(o=>ageOf(o)<A);
+ const bad=no.filter(o=>(!useP||proofOf(o)>=P)&&(!useA||ageOf(o)>=A));if(bad.length||(!useP&&!useA))return null;
+ const pOnly=!no.some(o=>proofOf(o)>=P),aOnly=!no.some(o=>ageOf(o)>=A);
+ return {r,n:G.length,yes:yes.length,P:aOnly&&!pOnly?null:useP?P:null,A:pOnly?null:useA?A:null,pNo:Math.max(0,...no.map(proofOf).filter(v=>v<P)),aNo:Math.max(0,...no.map(ageOf).filter(v=>v<A))}};
+const passes=(s,x)=>{let q=1;if(s.P!=null){const p=proofOf(x);q=Math.min(q,p>=s.P?1:p<=s.pNo?0:.5)}if(s.A!=null){const a=ageOf(x);q=Math.min(q,a>=s.A?1:a<=s.aNo?0:.5)}return q};
+/* chance you'd love it: the map, pulled toward the bottles you've scored that are most like it */
+const odds=(x,L,w=fit(L))=>{let a=2*onMap(w,x),n=2;for(const o of L){if(o.id===x.id)continue;const s=alike(x,o);a+=s*Y[o.v];n+=s}
+ let p=a/n+bias(x.r,L,w);const t=splitOf(x.r,L);if(t){const q=passes(t,x);p=(p*n+(.12+.72*q)*2.4)/(n+2.4)}
+ if(!L.some(o=>o.r===x.r))p=.5+(p-.5)*(MALT.test(x.r)&&L.some(o=>MALT.test(o.r))?.78:.55);
+ /* the fewer scores there are, the less sure it gets to sound */
+ const base=(L.filter(o=>o.v==='love').length+1)/(L.length+2);return Math.min(.97,Math.max(.03,base+(p-base)*L.length/(L.length+7)))};
+const near=(x,L)=>L.filter(o=>o.id!==x.id).map(o=>({o,s:alike(x,o)})).sort((a,b)=>b.s-a.s);
+const word=p=>p>=.69?'high':p>=.55?'good':p>=.41?'coin flip':'long shot';
+/* of every two bottles you scored differently, how often does this one number pick the better one? */
+const pairs=(L,g)=>{const t={love:2,fine:1,no:0};let n=0,h=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(t[a.v]===t[b.v])continue;const x=g(a)-g(b);n++;h+=x===0?.5:(x>0)===(t[a.v]>t[b.v])?1:0}return n?h/n:null};
+
+/* the proof range where your loves pile up, if there is one */
+const band=L=>{const P=[...new Set(L.map(proofOf))].sort((a,b)=>a-b);let best=null;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const lo=P[i],hi=P[j],I=L.filter(o=>proofOf(o)>=lo&&proofOf(o)<=hi),O=L.filter(o=>!I.includes(o));if(I.length<5||O.length<4||hi-lo>25)continue;
+ const li=I.filter(o=>o.v==='love').length,lo2=O.filter(o=>o.v==='love').length,g=li/I.length-lo2/O.length;if(li/I.length>=.6&&g>=.35&&(!best||g*Math.sqrt(I.length)>best.g*Math.sqrt(best.n)))best={lo,hi,n:I.length,li,m:O.length,lo2,g}}return best};
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],mix=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s,many=(n,w)=>`${n} ${w}${n===1?'':'s'}`,still=matchMedia('(prefers-reduced-motion:reduce)');
+const today=()=>{const n=new Date();return [n.getFullYear(),n.getMonth()+1,n.getDate()].map(v=>String(v).padStart(2,'0')).join('-')};
+const APP=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+
+/* ---------- what the app knows ---------- */
+const C={};CATALOG.trim().split('\n').forEach(l=>{const [id,n,s,house,r,proof,age,find,d,b,alias,mash]=l.split('|');C[id]={id,n,s,house,r,proof,age,find:+find,d:+d,b:+b,alias,mash}});
+const KIND={wb:'wheated bourbon',lb:'bourbon',hb:'high rye bourbon',ry:'rye',tn:'Tennessee whiskey',ir:'Irish whiskey',sc:'scotch',pk:'smoky whisky',jp:'Japanese whisky',am:'American whiskey',wo:'world whisky',br:'brandy',rm:'rum'};
+const TYPE={wb:'Wheated',lb:'Bourbon',hb:'High rye',ry:'Rye',tn:'Tennessee',ir:'Irish',sc:'Scotch',pk:'Smoky',jp:'Japanese',am:'American',wo:'World',br:'Brandy',rm:'Rum'},FIND={1:'Easy',2:'Hard',3:'Rare'};
+const GROUP={wb:'Bourbon',lb:'Bourbon',hb:'Bourbon',tn:'Tennessee',am:'Other',ry:'Rye',ir:'Irish',sc:'Scotch',pk:'Scotch',jp:'Japanese',wo:'Other',br:'Other',rm:'Other'};
+const TAG={rich:['Rich',12,0],sweet:['Sweet',4,-4],smooth:['Smooth',0,-10],fruity:['Fruity',4,0],long:['Long finish',8,0],thin:['Thin',-26,0],burn:['Burn',0,22],spicy:['Spicy',0,18],smoky:['Smoky',0,26],dry:['Dry or oaky',0,14]};
+const SAY={love:'Loved',fine:'Fine',no:'Not for Me'},WAS={love:'you loved',fine:'you said was fine',no:'wasn’t for you'},TIER={love:2,fine:1,no:0};
+const CALL={high:'You’d probably love this',good:'Good odds you’d love it','coin flip':'Could go either way','long shot':'Probably not for you'};
+/* written up from reviews, December 2026 */
+const NOTE={
+red21:['Creamy vanilla, honey and dried fruit, and no smoke.','A little spice at the end, and $250 to $370 in the US.','Get a pour first. Dublin Airport had it for €246 on flights out of the EU.'],
+wwheat:['Soft wheated bourbon at almost exactly Pappy 15’s strength. Honey, butterscotch and cherry.','Some reviewers find it quiet for $220 to $250.','Look for the black bottle with the purple top, and try a pour first.'],
+dickel15:['Fifteen years for about $65. Cherry, vanilla and old oak.','Barrels vary, and some people taste chewable vitamins.','Proof runs from 80 to 105, so read the label before you buy.'],
+weller12:['It has the same 12 years as Lot B and almost the same proof.','Stores ask $140 to $200.','If you’re curious, get a pour, not a bottle.'],
+makersca:['A soft recipe with real age and strength behind it. Browned butter and cherry.','Two reviewers felt the heat.','It’s $175, so get a pour first.'],
+hakata:['Sixteen years in sherry casks at a gentle strength. Chocolate, black cherry and a creamy side.','A little pepper, and a savory note some people compare to soy sauce.','Bottles run $140 to $150, so get a pour first.'],
+encantada:['Grape brandy, not whiskey. Bourbon collectors fell for this house after one of its casks reminded them of old Willett wheated bourbon.','Fruitier than bourbon, and every lot is different.','Bottles run $100 to $145, which is cheap for casks this old.'],
+foursquare:['Nineteen years in bourbon barrels with no sugar added. Dark toffee and old oak.','Very dry and very oaky.','It’s $170 to $180, so get a pour first.'],
+hedonism:['Scotch made from grain instead of malt, so you get vanilla, toffee and coconut in place of smoke.','It’s light.','It’s $96 to $115, so get a pour first.']};
+const FAMOUS=['bookers','lag16','bulleit','bulleitrye','makers','wt101','frsingle','basil','jwblack','laph10','kc9','gfid12','crown','ritt','rarebreed','glenlivet12','jameson','woodford','of1920','larceny','talisker','wp10','stagg','highland'];
+
+/* ---------- your list ---------- */
+const S={log:{},settled:{},lean:{},avoid:'',tab:'map',view:'had',pick:null,filter:'All',backup:null,changes:0,cmp:null,sheet:null,y:{}};
+let L=[],W=[...PRIOR],ODDS=new Map();
+const get=id=>{const c=C[id]||{},r=S.log[id]||{},o={id,r:'lb',d:50,b:35,n:r.name||id,s:r.name||id,house:'',proof:'',age:'',...c,...(r.facts||{}),v:r.verdict||null,rec:r};
+ if(r.d!=null){o.d=r.d;o.b=r.b}else for(const t of r.tags||[]){o.d+=TAG[t]?.[1]||0;o.b+=TAG[t]?.[2]||0}
+ o.d=clamp(+o.d,4,98);o.b=clamp(+o.b,2,96);return o};
+const think=()=>{SAID=S.lean;L=Object.keys(S.log).filter(id=>S.log[id].verdict in TIER).map(get).sort((a,b)=>TIER[b.v]-TIER[a.v]||(a.rec.rank??1e9)-(b.rec.rank??1e9));
+ for(const v in TIER){let last=0;for(const o of L)if(o.v===v){if(o.rec.rank==null)o.rec.rank=last+10;last=o.rec.rank}}W=fit(L);ODDS=new Map()};
+const chance=id=>{if(!ODDS.has(id))ODDS.set(id,odds(get(id),L,W));return ODDS.get(id)};
+const tier=v=>L.filter(o=>o.v===v),wants=()=>Object.keys(S.log).filter(id=>S.log[id].want&&!S.log[id].verdict).sort((a,b)=>chance(b)-chance(a));
+const facts=o=>{const a=[],g=String(o.age||''),p=String(o.proof||'');if(g)a.push(g[0]==='~'?`about ${g.slice(1)} years`:`${g} years`);if(p)a.push(p[0]==='v'?`around ${p.slice(1)} proof`:`${p} proof`);a.push(KIND[o.r]);let s=a.join(', ');if(s.length>38)s=s.replace(/ whiske?y$/,'');return cap(s)};
+const line=t=>[t.P!=null&&`${t.P} proof`,t.A!=null&&`${t.A} years`].filter(Boolean).join(' and ');
+const lean=x=>[x.d<47&&'light',x.b>43&&'sharp'].filter(Boolean).join(' and ')||'a little off what you like';
+const like=(o,x)=>o.mash&&o.mash===x.mash?'Same recipe as':o.house&&o.house===x.house&&far(o.r,x.r)<.5?'Same house as':'Closest to';
+const why=x=>{const n=near(x,L)[0],t=splitOf(x.r,L),p=chance(x.id);let s='';
+ if(!n||n.s<.12)s='Nothing you’ve had is close to it, so this is mostly a guess.';
+ else{s=`${like(n.o,x)} ${n.o.s}, which ${WAS[n.o.v]}.`;if(p<.41&&n.o.v==='love'&&!(t&&passes(t,x)===0))s+=` But it runs ${lean(x)}.`;else if(p>=.55&&n.o.v!=='love')s+=' But it lands right where your favorites do.'}
+ if(t){const q=passes(t,x),k=KIND[x.r];if(q===1)s+=` Every ${k} you’ve loved had at least ${line(t)}, and so does this.`;else if(q===0)s+=` Every ${k} you’ve loved had at least ${line(t)}. This falls short.`}return s};
+const short=id=>{const x=get(id),n=near(x,L)[0],t=splitOf(x.r,L),p=chance(id),o=n&&n.s>=.12&&n.o;if(t&&passes(t,x)===0)return `Under ${line(t)}`;if(p<.41&&(!o||o.v==='love'))return cap(lean(x));if(p>=.55&&o&&o.v!=='love')return 'Right where your favorites are';return o?`${like(o,x)} ${o.s}`:facts(x)};
+const COUNT=['none','one','two','three','four','five','six','seven','eight','nine'],num9=n=>COUNT[n]||String(n);
+const surprise=()=>{if(L.length<8)return null;let best=null;for(const o of L){const r=o.rec;if(r.d!=null||r.tags?.length||r.ok||o.v==='fine')continue;const p=odds(o,L.filter(x=>x.id!==o.id)),g=o.v==='love'?(p<.4?1-p:0):p>.48?p:0;if(g&&(!best||g>best.g))best={o,p,g}}return best};
+const backtest=()=>L.reduce((n,o)=>n+((odds(o,L.filter(x=>x.id!==o.id))>=.5)===(o.v==='love')),0);
+const ONE=new Set(['willett8','willett9']);/* single barrels, long gone */
+const bets=f=>Object.keys(C).filter(id=>!ONE.has(id)&&!S.log[id]&&(!f||C[id].find===f)&&chance(id)>=.5).sort((a,b)=>chance(b)-chance(a));
+const nextDuel=()=>{let left=0,first=null;for(const v of ['love','fine','no']){const t=tier(v);for(let i=0;i<t.length-1;i++)if(!S.settled[[t[i].id,t[i+1].id].sort().join('~')]){left++;first??=[t[i],t[i+1]]}}return first&&{pair:first,left}};
+
+/* ---------- saving ---------- */
+const KEY='whiskey-map-2',pack=()=>({app:'whiskey-map',v:2,on:today(),bottles:S.log,settled:S.settled,lean:S.lean,avoid:S.avoid});
+const spare=(mode,data)=>new Promise(ok=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onerror=()=>ok(null);q.onsuccess=()=>{const t=q.result.transaction('a',mode),o=t.objectStore('a');if(data)o.put(data,'all');const g=data?null:o.get('all');t.oncomplete=()=>{ok(g?.result||null);q.result.close()};t.onerror=()=>ok(null)}}catch{ok(null)}});
+const local=()=>{const all={...pack(),backup:S.backup,changes:S.changes};try{localStorage.setItem(KEY,JSON.stringify(all))}catch{}spare('readwrite',all);share()};
+/* until it's on the Home Screen, the address carries the list, so the installed app opens with it */
+let sharing;const share=()=>{if(APP)return;clearTimeout(sharing);sharing=setTimeout(async()=>{try{history.replaceState(null,'','#s='+await squeeze(JSON.stringify(pack())))}catch{}},300)};
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pipe=async(u,T,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T(k))).arrayBuffer());
+const squeeze=async t=>b64(await pipe(new TextEncoder().encode(t),CompressionStream,'deflate-raw')),unsqueeze=async s=>new TextDecoder().decode(await pipe(un64(s),DecompressionStream,'deflate-raw'));
+const clean=r=>{for(const k in r)if(r[k]==null||r[k]===''||r[k]===false||(Array.isArray(r[k])&&!r[k].length))delete r[k];if(r.facts&&!Object.keys(r.facts).length)delete r.facts;return r};
+const put=(id,patch)=>{const r=clean({...(S.log[id]||{}),...patch});r.name=S.log[id]?.name||C[id]?.n||r.name||id;if(!r.verdict&&!r.want&&!(r.facts&&!C[id]))delete S.log[id];else{r.up=Date.now();S.log[id]=r}S.changes++;local();render()};
+const settle=(a,b)=>{S.settled[[a,b].sort().join('~')]=1;local()};
+const take=d=>{if(!d||typeof d!=='object'||!d.bottles||typeof d.bottles!=='object')return -1;let n=0;for(const [id,r] of Object.entries(d.bottles)){if(!/^[\w-]{1,60}$/.test(id)||!r||typeof r!=='object')continue;const mine=S.log[id];if(mine&&(mine.up||0)>=(r.up||0))continue;
+  const o=clean({name:String(r.name||C[id]?.n||id).slice(0,80),verdict:r.verdict in TIER?r.verdict:null,on:/^\d{4}-\d\d-\d\d$/.test(r.on)?r.on:null,rank:Number.isFinite(r.rank)?r.rank:null,tags:Array.isArray(r.tags)?r.tags.filter(t=>TAG[t]):null,d:Number.isFinite(r.d)?r.d:null,b:Number.isFinite(r.b)?r.b:null,note:r.note&&String(r.note).slice(0,2000),quote:r.quote&&String(r.quote).slice(0,300),where:r.where&&String(r.where).slice(0,120),price:r.price&&String(r.price).slice(0,40),own:!!r.own,want:!!r.want,ok:!!r.ok,up:r.up||1});
+  if(r.facts&&typeof r.facts==='object'){const f={};for(const k of ['n','s','house','proof','age'])if(r.facts[k]!=null)f[k]=String(r.facts[k]).slice(0,80);if(KIND[r.facts.r])f.r=r.facts.r;for(const k of ['d','b'])if(Number.isFinite(r.facts[k]))f[k]=r.facts[k];if(Object.keys(f).length)o.facts=f}
+  if(o.d==null||o.b==null){delete o.d;delete o.b}if(!o.verdict&&!o.want&&!o.facts)continue;S.log[id]=o;n++}
+ for(const k in d.settled||{})if(/^[\w-]+~[\w-]+$/.test(k))S.settled[k]=1;for(const k in d.lean||{})if(KIND[k]&&Number.isFinite(d.lean[k]))S.lean[k]=clamp(d.lean[k],-.4,.4);if(typeof d.avoid==='string'&&!S.avoid)S.avoid=d.avoid.slice(0,120);
+ for(const [id,u] of Object.entries(d.photos||{}))if(S.log[id]&&isPhoto(u)){photo(id,u);pdb('readwrite',s=>s.put(u,id))}return n};
+/* a short list written out in a link: L loved, F fine, N not for me, W to try, each best first */
+const spell=t=>{const b={},d={bottles:b,lean:{},settled:{}},say=s=>(s||'').replace(/-/g,' ').replace(/_/g,'’').trim();for(const part of t.split(';')){const i=part.indexOf(':'),k=part.slice(0,i),v=part.slice(i+1);
+  if(k==='avoid')d.avoid=say(v)+'.';else if(k==='lean')for(const r of v.split(','))d.lean[r]=-.22;else if(k==='won')for(const p of v.split(','))d.settled[p.split('/').sort().join('~')]=1;
+  else if(k==='top'){for(const id in b)if(b[id].verdict==='love'&&id!==v)d.settled[[id,v].sort().join('~')]=1}
+  else if('LFNW'.includes(k))v.split(',').forEach((e,n)=>{const [id,x='']=e.split('='),[q,where,price,proof]=x.split('/').map(say),r=b[id]={name:C[id]?.n||id,up:1};if(k==='W'){r.want=true;r.note=q}else{Object.assign(r,{verdict:{L:'love',F:'fine',N:'no'}[k],rank:n*10+10,quote:q,where,price:price&&'$'+price});if(proof)r.facts={proof}}})}return d};
+const readLink=async s=>{const m=String(s).match(/#([sk])=(\S+)/);return !m?null:m[1]==='s'?JSON.parse(await unsqueeze(m[2].match(/^[\w-]+/)[0])):spell(decodeURIComponent(m[2]))};
+
+/* ---------- photos: kept apart from the list, so the list stays small ---------- */
+const PH=new Map(),isPhoto=u=>typeof u==='string'&&u.length<3e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+const pdb=(mode,fn)=>new Promise(ok=>{try{const q=indexedDB.open(KEY+'-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ok(null);q.onsuccess=()=>{const d=q.result,t=d.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=()=>{ok(r?.result??null);d.close()};t.onerror=t.onabort=()=>{ok(null);d.close()}}}catch{ok(null)}});
+const photo=(id,u)=>{const old=PH.get(id);if(old)URL.revokeObjectURL(old);if(!u){PH.delete(id);return}const [h,b]=u.split(',');PH.set(id,URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:h.slice(5,h.indexOf(';'))})))};
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=Math.min(640,s);c.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(u)}};
+const allPhotos=async()=>{const [k,v]=[await pdb('readonly',s=>s.getAllKeys()),await pdb('readonly',s=>s.getAll())];return Object.fromEntries((k||[]).map((id,i)=>[id,v[i]]).filter(([,u])=>isPhoto(u)))};
+
+/* ---------- search ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'.*]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const typo=(a,b)=>{const m=b.length>7?2:1;a=a.slice(0,b.length+1);if(Math.abs(a.length-b.length)>m)return false;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]<=m};
+const search=q=>{const k=norm(q);if(!k)return [];const T=k.split(' ');return [...new Set([...Object.keys(S.log),...Object.keys(C)])].map(id=>{const o=get(id),n=norm(o.n),s=norm(o.s),W=norm([o.n,o.s,o.house,o.alias||''].join(' ')).split(' ');let c=0;for(const t of T){let m=0;for(const w of W)m=Math.max(m,w===t?4:w.startsWith(t)?3:t.length>3&&w.includes(t)?1.5:t.length>4&&typo(w,t)?1.2:0);if(!m)return null;c+=m}if(n.startsWith(k)||s.startsWith(k))c+=3;if(n===k||s===k)c+=4;return [id,c-W.length*.03+(o.v||o.rec.want?.5:0)]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0])};
+/* a fair first guess for a bottle that isn't built in */
+const guess=(r,age,proof)=>{const [d,b,a0,g]={wb:[46,20,7,3.4],lb:[46,34,7,3.2],hb:[44,46,7,3],ry:[40,56,5,3],tn:[34,50,6,2.8],ir:[42,20,10,2.2],sc:[42,30,12,2.1],pk:[46,76,12,1.6],jp:[46,26,12,2.3],am:[40,34,5,3],wo:[44,32,6,2.4],br:[52,28,8,2],rm:[48,22,8,2.2]}[r]||[46,34,7,3],a=num(age),p=num(proof);return {d:Math.round(clamp(d+(a?(a-a0)*g:0)+(p>100?(p-100)*.35:0),8,95)),b:Math.round(clamp(b+(p?(p-95)*.75:0)+(a>20?(a-20)*1.2:0),6,94))}};
+
+/* ---------- ranking ---------- */
+const slot=(id,v,i)=>{const t=tier(v).filter(o=>o.id!==id).map(o=>o.rec.rank??0),n=t.length;return !n?100:i<=0?t[0]-10:i>=n?t[n-1]+10:(t[i-1]+t[i])/2};
+const score=(id,v)=>{if(S.log[id]?.verdict===v)return;const others=tier(v).filter(o=>o.id!==id),p=odds(get(id),L.filter(o=>o.id!==id),W);let i=others.findIndex(o=>chance(o.id)<p);if(i<0)i=others.length;put(id,{verdict:v,on:S.log[id]?.on||today(),want:undefined,ok:undefined,rank:slot(id,v,i)});S.cmp=others.length?{id,lo:0,hi:others.length}:null};
+const compare=w=>{const c=S.cmp;if(!c)return;const v=S.log[c.id].verdict,t=tier(v).filter(o=>o.id!==c.id),m=(c.lo+c.hi)>>1,foe=t[m];settle(c.id,foe.id);if(!w){put(c.id,{rank:slot(c.id,v,m+1)});S.cmp=null}else{if(w===c.id)c.hi=m;else c.lo=m+1;put(c.id,{rank:slot(c.id,v,c.lo)});if(c.lo>=c.hi)S.cmp=null}};
+
+/* ---------- a copy to keep ---------- */
+const csv=()=>{const q=v=>/[",\n]/.test(v=String(v??''))?`"${v.replace(/"/g,'""')}"`:v,H=['Rank','Whiskey','Rating','Type','Age','Proof','House','Richness','Sharpness','What stood out','Notes','Where','Price','Date','Own a bottle'];return [H,...L.map((o,i)=>[i+1,o.n,SAY[o.v],cap(KIND[o.r]),num(o.age),num(o.proof),o.house,Math.round(o.d),Math.round(o.b),(o.rec.tags||[]).map(t=>TAG[t][0]).join('; '),[o.rec.quote,o.rec.note].filter(Boolean).join(' '),o.rec.where,o.rec.price,o.rec.on,o.rec.own?'Yes':'']),...wants().map(get).map(o=>['',o.n,'To try',cap(KIND[o.r]),num(o.age),num(o.proof),o.house,'','','',o.rec.note,'','','',''])].map(r=>r.map(q).join(',')).join('\n')};
+const handOver=async(name,type,text)=>{const f=new File([text],name,{type});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e?.name==='AbortError')return false}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);return true};
+const bring=async t=>{let d=null;try{d=await readLink(t)||JSON.parse(t)}catch{}const n=take(d);if(n<0){toast('That isn’t a whiskey backup');return false}S.changes=0;local();render();toast(n?`${many(n,'whiskey')} restored`:'Already up to date');return true};
+
+/* ---------- drawing a whiskey: its color, as it looks in a glass from above ---------- */
+const LT=['f3cf7a','e8a73c','cf731f','96421a','55200f'],DK=['ffe3a1','ffc04f','f2902f','cf5b22','a23a1c'],hex=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+const at=(ramp,d)=>{const x=clamp(d,0,100)/25,i=Math.min(3,Math.floor(x)),a=hex(ramp[i]),b=hex(ramp[i+1]);return '#'+a.map((v,j)=>Math.round(mix(v,b[j],x-i)).toString(16).padStart(2,'0')).join('')};
+const tint=d=>`light-dark(${at(LT,d)},${at(DK,d)})`;
+const art=(o,s,c='')=>{const u=PH.get(o.id);return `<i class="pour${u?' pic':''}${c}" style="--s:${s}px;${u?`background-image:url(${u})`:`--c:${tint(o.d)}`}"></i>`};
+const ic=(n,c='')=>`<svg class="ic${G[n][0]==='f'?' f':''}${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${G[n][1]}"/></svg>`;
+/* a finger that lands on this label flips a hidden switch, and the phone answers with a light tap */
+const hap='<label class="hp" for="hap" aria-hidden="true"></label>';
+const css=n=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n))||0;
+
+/* ---------- spring: how everything here moves ---------- */
+const spring=(from,to,v,set,done,r=.36,z=.88)=>{if(still.matches){set(to);done?.();return {stop(){}}}const w=2*Math.PI/r,k=w*w,c=2*z*w;let x=from,t0=performance.now(),id=0,off=false;v*=1000;
+ const f=t=>{if(off)return;let dt=Math.min(.05,(t-t0)/1000);t0=t;while(dt>0){const h=Math.min(dt,1/240);v+=(-k*(x-to)-c*v)*h;x+=v*h;dt-=h}if(Math.abs(x-to)<.3&&Math.abs(v)<8){set(to);done?.();return}set(x);id=requestAnimationFrame(f)};id=requestAnimationFrame(f);return {stop(){off=true;cancelAnimationFrame(id)}}};
+
+/* ---------- the map: drag it, pinch it, tap a whiskey ---------- */
+const map=$('#map'),pins=$('#pins'),M={k:1,x:0,y:0,pad:0,pts:[],els:new Map(),run:null,rest:0,first:true},DOM={d0:6,d1:98,b0:1,b1:86};
+const glow=(el,w,h,dAt,bAt)=>{const d0=dAt(w/2),b0=bAt(h/2),kd=(dAt(w)-dAt(0))/w,kb=(bAt(h)-bAt(0))/h,gx=W[1]*kd/25,gy=-W[2]*kb/25,g=Math.hypot(gx,gy)||1e-6,a=Math.atan2(gx,-gy),len=Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)),zc=W[0]+W[1]*(d0-60)/25-W[2]*(b0-30)/25;
+ const st=[];for(let i=0;i<=10;i++){const p=1/(1+Math.exp(-(zc+g*len*(i/10-.5))));st.push(`rgb(var(--warm)/${(Math.pow(clamp((p-.4)/.55,0,1),1.25)*.42).toFixed(3)}) ${i*10}%`)}el.style.background=L.length>4?`linear-gradient(${a.toFixed(4)}rad,${st.join(',')})`:'none'};
+const hit=(p,q)=>p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3];
+const spots=p=>{const r=p.o.id===S.pick?p.r*1.3+5:p.r,t=p.tw,c=p.X,y=p.Y;return [[-t/2,r+2],[r+5,-8],[-r-5-t,-8],[-t/2,-r-18],[r*.62,r*.55],[-r*.62-t,r*.55],[r*.62,-r*.55-16],[-r*.62-t,-r*.55-16]].map(([x,q])=>[x,q,[c+x-1,y+q,c+x+t+1,y+q+16]])};
+const plot=()=>{const w=map.clientWidth,h=map.clientHeight,top=css('--top')+112,low=M.foot+62+42,l=38,iw=w-2*l,ih=h-top-low;return {w,h,top,low,l,iw,ih,x:o=>l+(o.d-DOM.d0)/(DOM.d1-DOM.d0)*iw,y:o=>top+(o.b-DOM.b0)/(DOM.b1-DOM.b0)*ih}};
+/* suggestions sit close together, so open on them, the way a map opens on its results */
+const fitMap=()=>{M.k=1;M.x=M.y=0;if(S.view==='had'||M.pts.length<3)return;const g=plot(),X=M.pts.map(p=>g.x(p.o)),Y=M.pts.map(p=>g.y(p.o)),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),k=clamp(Math.min((g.w-150)/Math.max(40,x1-x0),(g.ih-30)/Math.max(40,y1-y0)),1,3);M.k=k;M.x=clamp(g.w/2-k*(x0+x1)/2,g.w-g.w*k,0);M.y=clamp(g.top+g.ih/2-k*(y0+y1)/2,g.h-g.h*k,0)};
+const drawMap=rest=>{const {w,h,top,low,l,iw,ih,x:bx,y:by}=plot();if(!w||!M.pts.length){if(w)$('#ground').style.background='none';return}const P=M.pts;
+ for(const p of P){p.x0=p.X=bx(p.o)*M.k+M.x;p.y0=p.Y=by(p.o)*M.k+M.y}
+ /* neighbors make room for each other, but nothing strays far from where it belongs */
+ for(let n=0;n<40;n++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],c=P[j],dx=c.X-a.X||.01,dy=c.Y-a.Y||.01,e=Math.hypot(dx,dy),m=a.r+c.r+3;if(e<m){const g=(m-e)/e*.32;a.X-=dx*g;a.Y-=dy*g;c.X+=dx*g;c.Y+=dy*g;moved=true}}
+  for(const p of P){const dx=p.X-p.x0,dy=p.Y-p.y0,e=Math.hypot(dx,dy);if(e>20){p.X=p.x0+dx/e*20;p.Y=p.y0+dy/e*20}}if(!moved)break}
+ if(M.k<=1.001)for(const p of P){p.X=clamp(p.X,p.r+6,w-p.r-6);p.Y=clamp(p.Y,css('--top')+92+p.r,h-low+24-p.r)}
+ const seg=[w/2-104,0,w/2+104,css('--top')+84],bar=[0,h-M.foot-68,w,h],ax=[[w/2-30,h-M.foot-94,w/2+30,h],[0,h/2-30,20,h/2+30],[w-20,h/2-30,w,h/2+30]],base=[seg,bar,...ax,...P.map(p=>{const r=p.r*.86;return [p.X-r,p.Y-r,p.X+r,p.Y+r]})],see=P.filter(p=>p.X>-20&&p.X<w+20&&p.Y>0&&p.Y<h),val=p=>p.o.id===S.pick?50:p.big?3:1;for(const p of P)if(!see.includes(p))p.q=-1;
+ for(const p of see)p.c=spots(p).map(q=>[...q,q[2][0]>3&&q[2][2]<w-3]);
+ const lay=(order,keep)=>{const used=[...base],m=new Map();let sum=0;for(const p of order){const own=base[5+P.indexOf(p)],ok=i=>p.c[i][3]&&!used.some(z=>z!==own&&hit(p.c[i][2],z));let i=-1;if(keep&&p.q>=0&&ok(p.q))i=p.q;else for(const j of p.try||[0,1,2,3,4,5,6,7])if(ok(j)){i=j;break}if(i>=0){used.push(p.c[i][2]);sum+=val(p)}m.set(p,i)}return [sum,m]};
+ const byVal=[...see].sort((a,b)=>val(b)-val(a));let [best,pick]=lay(byVal,true);
+ if(rest){const most=see.reduce((t,p)=>t+val(p),0);let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;for(let n=0;n<(see.length>26?26:70)&&best<most;n++){for(const p of see)p.try=[0,1,2,3,4,5,6,7].map(i=>[i,i+rnd()*6]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);const [s,m]=lay(see.map(p=>[p,val(p)*2+rnd()*5]).sort((a,b)=>b[1]-a[1]).map(q=>q[0]),false);if(s>best){best=s;pick=m}}for(const p of see)p.try=null}
+ for(const [p,i] of pick){p.q=i;if(i>=0)p.lab.style.transform=`translate(${p.c[i][0].toFixed(1)}px,${p.c[i][1].toFixed(1)}px)`;p.lab.classList.toggle('off',i<0)}
+ for(const p of P)p.el.style.transform=`translate(${p.X.toFixed(1)}px,${p.Y.toFixed(1)}px)`;
+ glow($('#ground'),w,h,x=>DOM.d0+((x-M.x)/M.k-l)/iw*(DOM.d1-DOM.d0),y=>DOM.b0+((y-M.y)/M.k-top)/ih*(DOM.b1-DOM.b0))};
+const settleMap=()=>{clearTimeout(M.rest);M.rest=setTimeout(()=>drawMap(true),90)};
+const setPins=list=>{M.foot=innerHeight-$('#bar').getBoundingClientRect().bottom;const u=clamp(map.clientWidth/440,.84,1.2),ids=new Set(list.map(x=>x.o.id));for(const [id,p] of M.els)if(!ids.has(id)){p.el.remove();M.els.delete(id)}
+ M.pts=list.map(({o,s,cls,say},i)=>{let p=M.els.get(o.id);const r=s*u/2,h=art(o,Math.round(r*2));if(!p){const el=document.createElement('button');el.type='button';el.className='pin new';el.dataset.pin=o.id;el.style.setProperty('--i',list.length-i);p={el,q:-1};M.els.set(o.id,p);pins.append(el)}
+  p.o=o;p.r=r;p.big=cls==='love'||cls==='top';p.el.classList.remove('love','fine','no','top','on');p.el.classList.add(cls||'x');p.el.classList.toggle('on',S.pick===o.id);p.el.style.setProperty('--s',Math.round(r*2)+'px');p.el.setAttribute('aria-label',`${o.s}, ${say}`);if(p.h!==h+o.s){p.h=h+o.s;p.el.innerHTML=h+`<span>${esc(o.s)}</span>`}p.lab=$('span',p.el);p.tw=p.lab.offsetWidth;return p});if(M.fit){M.fit=false;fitMap()}drawMap(true)};
+const edges=()=>{const w=map.clientWidth,h=map.clientHeight;return {k:clamp(M.k,1,5),w,h}};
+const homeMap=(v=[0,0])=>{M.run?.stop();const {k,w,h}=edges(),k0=M.k,x0=M.x,y0=M.y,cx=M.cx??w/2,cy=M.cy??h/2,x=clamp(k===k0?x0+v[0]*220:cx-(cx-x0)/k0*k,w-w*k,0),y=clamp(k===k0?y0+v[1]*220:cy-(cy-y0)/k0*k,h-h*k-M.pad,0);if(Math.abs(k-k0)<.001&&Math.hypot(x-x0,y-y0)<.6){settleMap();return}M.run=spring(0,100,0,t=>{t/=100;M.k=mix(k0,k,t);M.x=mix(x0,x,t);M.y=mix(y0,y,t);drawMap()},settleMap,.5,1)};
+const zoomTo=(k,cx,cy)=>{const k0=M.k,x0=M.x,y0=M.y,w=map.clientWidth,h=map.clientHeight,x=clamp(cx-(cx-x0)/k0*k,w-w*k,0),y=clamp(cy-(cy-y0)/k0*k,h-h*k,0);M.run?.stop();M.run=spring(0,100,0,t=>{t/=100;M.k=mix(k0,k,t);M.x=mix(x0,x,t);M.y=mix(y0,y,t);drawMap()},settleMap,.45,1)};
+{const F=new Map();let a=null,tap=null,last=0,vel=[0,0],vt=0;const mid=()=>{const p=[...F.values()];return p.length>1?[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])]:[p[0][0],p[0][1],0]};
+ const begin=()=>{const [x,y,d]=mid();a={x,y,d,k:M.k,mx:M.x,my:M.y}},soft=(v,lo,hi)=>v<lo?lo-(lo-v)*.35:v>hi?hi+(v-hi)*.35:v;
+ map.addEventListener('pointerdown',e=>{if(e.button)return;M.run?.stop();F.set(e.pointerId,[e.clientX,e.clientY]);try{map.setPointerCapture(e.pointerId)}catch{}begin();vel=[0,0];vt=e.timeStamp;tap=F.size===1?[e.clientX,e.clientY]:null});
+ map.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;const o=F.get(e.pointerId);if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)tap=null;const dt=Math.max(1,e.timeStamp-vt);vel=[mix(vel[0],(e.clientX-o[0])/dt,.4),mix(vel[1],(e.clientY-o[1])/dt,.4)];vt=e.timeStamp;F.set(e.pointerId,[e.clientX,e.clientY]);if(tap)return;const [x,y,d]=mid(),w=map.clientWidth,h=map.clientHeight;
+  if(F.size>1&&a.d){M.k=soft(a.k*d/a.d,1,5);M.cx=x;M.cy=y}const r=M.k/a.k;M.x=soft(x-(a.x-a.mx)*r,Math.min(0,w-w*M.k),0);M.y=soft(y-(a.y-a.my)*r,Math.min(0,h-h*M.k)-M.pad,0);drawMap()});
+ const end=e=>{if(!F.has(e.pointerId))return;F.delete(e.pointerId);if(F.size){begin();return}if(e.type==='pointerup'&&tap){const q=map.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let b=null,m=30;for(const p of M.pts){let k=Math.hypot(p.X-x,p.Y-y)-p.r;if(p.q>=0){const z=p.c?.[p.q]?.[2];if(z)k=Math.min(k,Math.hypot(Math.max(z[0]-x,0,x-z[2]),Math.max(z[1]-y,0,y-z[3])))}if(k<m){m=k;b=p}}
+   if(b)pickPin(b.o.id);else if(S.pick)close();else if(e.timeStamp-last<320){zoomTo(M.k>2?1:2.4,x,y);last=0}else last=e.timeStamp;return}homeMap(e.timeStamp-vt>70?[0,0]:vel);M.cx=M.cy=null};
+ map.addEventListener('pointerup',end);map.addEventListener('pointercancel',end);map.addEventListener('wheel',e=>{e.preventDefault();const k=clamp(M.k*Math.exp(-e.deltaY*.0016),1,5),r=k/M.k,w=map.clientWidth,h=map.clientHeight;M.x=clamp(e.clientX-(e.clientX-M.x)*r,w-w*k,0);M.y=clamp(e.clientY-(e.clientY-M.y)*r,h-h*k,0);M.k=k;drawMap();settleMap()},{passive:false})}
+const pickPin=id=>{S.pick=id;for(const p of M.pts)p.el.classList.toggle('on',p.o.id===id);if(S.sheet?.kind==='bottle'){keepFields();S.sheet={kind:'bottle',id,map:true};S.cmp=null;paint(true)}else open('bottle',{id,map:true})};
+/* keep the chosen whiskey in sight above the sheet */
+const reveal=()=>{const p=M.pts.find(p=>p.o.id===S.pick);if(!p)return;const lim=innerHeight-Sh.med-70;M.pad=Sh.med;if(p.Y>lim){const y0=M.y,y=y0-(p.Y-lim);M.run?.stop();M.run=spring(0,100,0,t=>{M.y=mix(y0,y,t/100);drawMap()},settleMap,.45,1)}else drawMap(true)};
+
+/* ---------- pieces ---------- */
+const row=(id,o={})=>{const x=get(id);return `<button type="button" class="row" data-a="open" data-id="${esc(id)}">${art(x,44)}${o.n?`<span class="n">${o.n}</span>`:''}<span class="t"><span><b>${esc(o.s?x.s:x.n)}</b><small>${esc(o.sub??facts(x))}</small></span>${o.end?`<em>${o.end}</em>`:''}</span></button>`};
+const keep=(id,on)=>`<span class="keep" data-a="keep" data-id="${esc(id)}"><button type="button" aria-pressed="${on}" aria-label="Save ${esc(get(id).s)} to try">${ic(on?'bookmarkF':'bookmark')}</button>${hap}</span>`;
+const none=(g,t,p,b='')=>`<div class="none">${ic(g)}<h2>${t}</h2><p>${p}</p>${b}</div>`,btn=(a,t,c='')=>`<button type="button" class="btn${c}" data-a="${a}">${t}</button>`;
+const rate=v=>`<div class="rate" role="radiogroup" aria-label="Rating">${[['love','heart'],['fine','check'],['no','x']].map(([k,g])=>`<div class="rb" data-a="score" data-v="${k}"><button type="button" role="radio" aria-checked="${v===k}">${ic(g)}<span>${SAY[k]}</span></button>${hap}</div>`).join('')}</div>`;
+const versus=(a,b,act)=>`<div class="vs"><h2>Which was better?</h2><div class="two">${[a,b].map((x,i)=>`<div class="rb" data-a="${act}" data-w="${esc(x.id)}" data-l="${esc((i?a:b).id)}"><button type="button">${art(x,92)}<span>${esc(x.s)}</span><small>${esc(x.rec.quote?`“${x.rec.quote}”`:facts(x))}</small></button>${hap}</div>`).join('')}</div><button type="button" class="pill" data-a="${act}" data-w="" data-x="${esc(a.id)}" data-y="${esc(b.id)}">About the Same</button></div>`;
+const lineIn=(k,t,v,x='')=>`<label class="line"><span>${t}</span><input data-f="${k}" value="${esc(v)}" autocomplete="off" ${x}></label>`;
+
+/* ---------- pages ---------- */
+const T={
+map(){const n=L.length,had=S.view==='had';$('#m-seg').style.setProperty('--n',had?0:1);for(const b of $$('#m-seg button'))b.setAttribute('aria-pressed',b.dataset.v===S.view);
+ const list=had?L.map(o=>({o,s:{love:36,fine:25,no:19}[o.v],cls:o.v,say:SAY[o.v]})):[...new Set([...wants(),...(n>4?bets(0):[])])].slice(0,22).map(id=>{const w=word(chance(id));return {o:get(id),s:{high:34,good:27}[w]||21,cls:w==='high'||S.log[id]?.want?'top':'fine',say:w}});
+ $('#m-none').innerHTML=list.length?'':had?none('glass','No Whiskeys Yet','Rate one and it lands here.',btn('find','Find a Whiskey',' main')+btn('restore','Restore a Backup')):none('bookmarkF','Nothing to Try Yet','Save a whiskey, or rate five to get suggestions.',btn('find','Find a Whiskey',' main'));
+ for(const e of $$('.ax',map))e.hidden=!list.length;setPins(list);if(M.first&&list.length){M.first=false;setTimeout(()=>pins.querySelectorAll('.new').forEach(e=>e.classList.remove('new')),1600)}},
+had(){const own=L.some(o=>o.rec.own),G=['All',...(own?['Bottles I Own']:[]),...['Bourbon','Rye','Tennessee','Irish','Scotch','Japanese','Other'].filter(g=>L.some(o=>GROUP[o.r]===g))];if(!G.includes(S.filter))S.filter='All';
+ $('#tools').innerHTML=(G.length>2?`<label class="tool${S.filter==='All'?'':' on'}">${ic('filter')}<select id="h-f" aria-label="Show">${G.map(g=>`<option${g===S.filter?' selected':''}>${g}</option>`).join('')}</select></label>`:'')+`<button type="button" class="tool" data-a="find" aria-label="Add a whiskey">${ic('plus')}</button>`;$('#tools').className='glass';
+ const D=S.filter==='All'&&nextDuel();let first=true;$('#h-body').innerHTML=!L.length?none('bottle','No Whiskeys Yet','Rate one and it shows up here, ranked.',btn('find','Find a Whiskey',' main')):
+  (APP&&S.changes>=12?`<div class="tip"><span><b>Back up your list</b><small>${S.changes} changes since the last one</small></span><button type="button" class="pill" data-a="backup">Back Up</button></div>`:'')+['love','fine','no'].map(v=>{const t=L.map((o,j)=>[o,j+1]).filter(([o])=>o.v===v&&(S.filter==='All'||(S.filter==='Bottles I Own'?o.rec.own:GROUP[o.r]===S.filter)));if(!t.length)return '';const c=first&&D;first=false;
+   return `<h2>${SAY[v]} <span class="num">${t.length}</span>${c?'<button type="button" class="pill" data-a="versus">Compare</button>':''}</h2><div class="rows">${t.map(([o,n])=>row(o.id,{n,sub:o.rec.note||(o.rec.quote?`“${o.rec.quote}”`:facts(o))})).join('')}</div>`}).join('')},
+saved(){const w=wants();$('#y-saved').innerHTML=w.length?`<h2>Saved <span class="num">${w.length}</span></h2><div class="rows">${w.map(id=>row(id,{end:L.length>4?cap(word(chance(id))):''})).join('')}</div>`:''},
+try(){T.saved();if(L.length<5){$('#y-body').innerHTML=wants().length?'':none('bookmarkF','Rate Five Whiskeys','Suggestions start once there’s enough to go on.',btn('find','Find a Whiskey',' main'));return}
+ const bad=FAMOUS.filter(id=>C[id]&&!S.log[id]?.verdict).map(id=>[id,chance(id)]).filter(x=>word(x[1])==='long shot').sort((a,b)=>a[1]-b[1]).filter(([id],i,t)=>t.slice(0,i).filter(([j])=>GROUP[C[j].r]===GROUP[C[id].r]).length<2).slice(0,6).map(x=>x[0]);
+ const shelf=(t,ids,save)=>ids.length?`<h2>${t}</h2><div class="shelf">${ids.map(id=>`<div class="sr">${row(id,{s:true,sub:save?facts(get(id)):short(id)})}${save?keep(id,false):''}</div>`).join('')}</div>`:'';
+ $('#y-body').innerHTML=shelf('Easy to Find',bets(1).slice(0,12),1)+shelf('Worth the Hunt',bets(2).slice(0,12),1)+shelf('Rare',bets(3).slice(0,12),1)+(bad.length>2?shelf('Famous, but Skip',bad):'')},
+taste(){const n=L.length,B=$('#t-body');const list=`<h2>Backup</h2><div class="box"><button type="button" class="line" data-a="backup">${ic('up')}<span>Back Up</span></button><button type="button" class="line" data-a="csv">${ic('table')}<span>Export a Spreadsheet</span></button><button type="button" class="line" data-a="restore">${ic('in')}<span>Restore a Backup</span></button></div><p class="note">${S.backup?`Last backed up ${new Date(S.backup+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}. `:''}Your list is only on this phone. Deleting the app deletes it.</p>`;
+ if(n<5){B.innerHTML=none('glass','Rate Five Whiskeys','What you like shows up here.',btn('find','Find a Whiskey',' main'))+(n?list:'');return}
+ const R=band(L),K=Object.keys(KIND).map(r=>({r,t:L.filter(o=>o.r===r)})).filter(k=>k.t.length).map(k=>({...k,y:k.t.filter(o=>o.v==='love').length})).sort((a,b)=>(b.y+1)/(b.t.length+2)-(a.y+1)/(a.t.length+2)||b.t.length-a.t.length),top=K.find(k=>k.t.length>=3&&k.y/k.t.length>=.6),u=surprise(),solo=k=>k.t.length===1&&!k.y,odd=K.filter(solo),kinds=odd.length>1?[...K.filter(k=>!solo(k)),{r:'',t:odd.flatMap(k=>k.t),y:0}]:K,name=r=>({'':'Everything else',lb:'Bourbon',tn:'Tennessee',ir:'Irish',sc:'Scotch',pk:'Smoky',jp:'Japanese',am:'American',wo:'World'}[r]||cap(KIND[r]));
+ const rules=[...new Set(L.map(o=>o.r))].map(r=>splitOf(r,L)).filter(Boolean);
+ B.innerHTML=`<div class="say" style="margin-top:6px"><p class="lead">You like it ${W[1]>1.6*W[2]?'rich':W[2]>1.6*W[1]?'smooth':'rich and smooth'}.</p><button type="button" class="pill" data-a="card">Show a Bartender</button></div>`
+ +(R?`<div class="say"><h2>${Math.floor(R.lo)} to ${Math.ceil(R.hi)} proof is your range</h2><p>You loved ${R.li} of ${R.n} inside it and ${R.lo2} of ${R.m} outside.</p><div class="strip" id="strip" role="img" aria-label="Your whiskeys by proof. You loved ${R.li} of ${R.n} between ${R.lo} and ${R.hi}."></div></div>`:'')
+ +`<div class="say"><h2>${top?`${name(top.r)} is your safest pour`:'No style stands out yet'}</h2><div class="kinds">${kinds.map(k=>`<span>${name(k.r)}</span><span class="d">${k.t.map(o=>art(o,19,o.v==='love'?'':' off')).join('')}</span><span class="c">${k.y} of ${k.t.length}</span>`).join('')}</div></div>`
+ +rules.map(t=>`<div class="say"><h2>${cap(KIND[t.r])} works at ${line(t)}</h2><p>You loved ${t.yes===2?'both':'all '+num9(t.yes)} with ${t.P!=null&&t.A!=null?'both':'that'}. The other ${num9(t.n-t.yes)} fell short.</p></div>`).join('')
+ +(u?`<div class="say"><h2>${esc(u.o.s)} was a surprise</h2><p>${u.o.v==='love'?'What won you over?':'What was off?'}</p><div class="chips">${(u.o.v==='love'?['rich','smooth','sweet','fruity','long']:['thin','burn','spicy','dry','smoky']).map(k=>`<button type="button" class="chip" data-a="fix" data-id="${esc(u.o.id)}" data-t="${k}">${TAG[k][0]}</button>`).join('')}<button type="button" class="chip" data-a="fix" data-id="${esc(u.o.id)}" data-t="">Not sure</button></div></div>`:'')
+ +`<div style="height:26px"></div>${list}<p class="note" style="padding-top:18px">The odds match ${backtest()} of your ${n} ratings. Proof and age come from labels and vary by barrel.</p>`;strip(R)}};
+const strip=B=>{const e=$('#strip');if(!e||!B)return;const w=e.clientWidth;if(!w)return;const P=L.map(proofOf),lo=Math.min(80,...P),hi=Math.max(...P),s=22,X=p=>s/2+(p-lo)/(hi-lo)*(w-s),put=[];for(const o of [...L].sort((a,b)=>proofOf(a)-proofOf(b)||TIER[b.v]-TIER[a.v])){const x=X(proofOf(o));let k=0;while(put.some(q=>q.k===k&&Math.abs(q.x-x)<s+2))k++;put.push({o,x,k})}
+ const rows=Math.max(...put.map(p=>p.k))+1,H=rows*(s+3)+16,a=X(B.lo)-s/2-4,z=X(B.hi)+s/2+4;e.style.height=H+24+'px';const lab=(x,t,c,al)=>`<b class="${c}" style="left:${x}px;transform:translateX(${al})">${t}</b>`;
+ e.innerHTML=`<div class="band" style="left:${Math.max(0,a).toFixed(1)}px;width:${(Math.min(w,z)-Math.max(0,a)).toFixed(1)}px"></div>${put.map(p=>art(p.o,s,p.o.v==='love'?'':' off').replace('style="',`style="transform:translate(${p.x.toFixed(1)}px,${(H-10-s/2-p.k*(s+3)).toFixed(1)}px);`)).join('')}${X(B.lo)-X(lo)>40?lab(0,lo,'','0'):''}${lab(X(B.lo),Math.floor(B.lo),'k','-50%')}${lab(X(B.hi),Math.ceil(B.hi),'k','-50%')}${X(hi)-X(B.hi)>40?lab(w,hi+' proof','','-100%'):''}`};
+const render=()=>{think();T[S.tab]()};
+const tab=t=>{if(S.sheet)close(true);const i=['map','had','try','taste'].indexOf(t);$('#bar').style.setProperty('--n',i);if(t===S.tab&&S.ready){if(t==='map')zoomTo(1,innerWidth/2,innerHeight/2);else scrollTo({top:0,behavior:still.matches?'auto':'smooth'});return}S.y[S.tab]=scrollY;S.tab=t;S.ready=true;
+ for(const e of $$('.tab'))e.hidden=e.id!=='t-'+t;for(const b of $$('#tabs button'))b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('#tools').innerHTML='';$('#tools').className='';$('#top-t').textContent=$('h1',$('#t-'+t))?.textContent||'';render();scrollTo(0,S.y[t]||0);rolled()};
+const rolled=()=>document.documentElement.classList.toggle('rolled',S.tab!=='map'&&scrollY>38);addEventListener('scroll',rolled,{passive:true});
+
+/* ---------- the sheet: pull it up, fling it down ---------- */
+const sheet=$('#sheet'),panel=$('#panel'),body=$('#body'),veil=$('#veil'),Sh={y:0,med:0,two:false,modal:true,run:null,back:null};
+const setY=y=>{const H=innerHeight,T=Sh.top=css('--top')+10,m=H-Sh.med;Sh.y=y;const p=Sh.med?clamp((m-y)/Math.max(1,m-T),0,1):1,i=innerWidth<660?8*(1-p):0,b=Math.min(y,Sh.med?m:T),st=sheet.style;
+ st.setProperty('--y',y.toFixed(1)+'px');st.setProperty('--i',i.toFixed(2)+'px');st.setProperty('--h',(H-b-i).toFixed(1)+'px');st.setProperty('--r',(1-p)*38+'px');st.setProperty('--a',(.88+.12*p).toFixed(3));
+ veil.style.opacity=Sh.modal?clamp((H-y)/(H-(Sh.med?m:T)),0,1):p;veil.style.pointerEvents=S.sheet&&(Sh.modal||p>.6)?'auto':'none';sheet.classList.toggle('half',Sh.two&&p<.97)};
+const go=(to,v=0,done)=>{Sh.run?.stop();Sh.run=spring(Sh.y,to,v,setY,done)};
+const rest=()=>Sh.two||!Sh.med?css('--top')+10:innerHeight-Sh.med;
+const open=(kind,data={})=>{keepFields();const was=S.sheet,H=innerHeight;if(!was){Sh.back=document.activeElement;Sh.y=H+20}else if(was.kind==='find'&&kind!=='find')data.from=was.q||'';S.sheet={kind,...data};if(kind!=='bottle'||!data.keep)S.cmp=null;Sh.modal=!data.map;
+ sheet.classList.add('on');document.documentElement.classList.toggle('lock',Sh.modal);if(Sh.modal){$('#main').inert=true;$('#bar').inert=true;$('#top').inert=true}body.scrollTop=0;
+ const small=['restore','first','versus'].includes(kind);Sh.two=kind==='bottle'&&!was;Sh.med=Sh.two?Math.round(clamp(H*.5,330,470)):0;const now=kind==='find'&&!was;setY(now?rest():was?Sh.y:H+20);if(now)panel.animate?.([{opacity:0},{opacity:1}],{duration:still.matches?0:170,easing:'ease-out'});paint(true);
+ if(small){Sh.med=Math.min(H-css('--top')-10,Math.max(...[...body.children].map(e=>e.offsetTop+e.offsetHeight))+Math.max(css('--low'),14)+22);if(!was)setY(H+20)}
+ const v=kind==='bottle'&&S.log[data.id]?.verdict;go(Sh.two&&(data.map||!v)?H-Sh.med:rest());if(data.map)reveal();if(kind!=='find')panel.focus({preventScroll:true})};
+const close=now=>{if(!S.sheet)return;keepFields();S.sheet=null;S.cmp=null;if(S.pick){S.pick=null;for(const p of M.pts)p.el.classList.remove('on')}M.pad=0;document.documentElement.classList.remove('lock');for(const e of ['#main','#bar','#top'])$(e).inert=false;document.activeElement?.blur?.();veil.style.pointerEvents='none';
+ const end=()=>{sheet.classList.remove('on');veil.style.opacity=0;body.innerHTML='';$('#s-foot').innerHTML=''};Sh.modal=true;if(now===true)end();else go(innerHeight+30,typeof now==='number'?now:0,end);Sh.back?.focus?.({preventScroll:true});render();if(S.tab==='map')homeMap()};
+{let D=null;panel.addEventListener('touchstart',e=>{D=e.touches.length>1||e.target.closest('#pad,input[type=range]')?null:{y:e.touches[0].clientY,x:e.touches[0].clientX,s:Sh.y,on:false,head:!!e.target.closest('.head')&&!e.target.closest('input'),t:e.timeStamp,v:0}},{passive:true});
+ panel.addEventListener('touchmove',e=>{if(!D||D.dead)return;const t=e.touches[0],dy=t.clientY-D.y,dx=t.clientX-D.x;if(!D.on){if(Math.hypot(dx,dy)<4)return;const full=Sh.y<=Sh.top+2;if(Math.abs(dx)>Math.abs(dy)&&!D.head||!(D.head||(Sh.two&&!full)||(body.scrollTop<=0&&dy>0))){D.dead=true;return}D.on=true;Sh.run?.stop();D.y=t.clientY;D.s=Sh.y;D.p=t.clientY;document.activeElement?.matches?.('input,textarea')&&document.activeElement.blur()}
+  if(e.cancelable)e.preventDefault();const up=rest(),y=D.s+t.clientY-D.y,dt=Math.max(1,e.timeStamp-D.t);D.v=mix(D.v,(t.clientY-D.p)/dt,.5);D.p=t.clientY;D.t=e.timeStamp;setY(y<up?up-(up-y)*.18:y)},{passive:false});
+ const end=e=>{if(!D?.on){D=null;return}const v=e.timeStamp-D.t>90?0:D.v,H=innerHeight,to=Sh.y+v*190,stops=Sh.two?[Sh.top,H-Sh.med,H]:[rest(),H],n=stops.reduce((a,b)=>Math.abs(b-to)<Math.abs(a-to)?b:a);D=null;n===H?close(v):go(n,v)};panel.addEventListener('touchend',end);panel.addEventListener('touchcancel',end);
+ $('#s-head').addEventListener('click',e=>{if(e.target.closest('[data-a],input,label')||!Sh.two)return;go(Sh.y<=Sh.top+2?innerHeight-Sh.med:Sh.top)});
+ body.addEventListener('focusin',e=>{if(Sh.two&&Sh.y>Sh.top+2&&e.target.matches('input,textarea,select'))go(Sh.top)});body.addEventListener('scroll',()=>{const b=$('#s-t'),y=body.scrollTop;if(b)b.style.opacity=y>104?1:0;$('.in').classList.toggle('moved',y>6)},{passive:true});veil.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})}
+const vv=window.visualViewport;vv?.addEventListener('resize',()=>{const k=innerHeight-vv.height;body.style.setProperty('--kb',(k>120?k:0)+'px')});
+
+/* ---------- what goes in it ---------- */
+const head=(l,t,r='',fade)=>`${l?`<button type="button" class="rnd" data-a="${l==='x'?'close':'back'}" aria-label="${l==='x'?'Close':'Back'}">${ic(l==='x'?'x':'left')}</button>`:'<span></span>'}<b><span${fade?' id="s-t" style="opacity:0"':''}>${t}</span></b>${r||'<span style="width:44px"></span>'}`;
+const paint=fresh=>{const s=S.sheet;if(!s)return;body.classList.toggle('one',s.kind==='bottle'&&S.cmp?.id!==s.id);const H=$('#s-head'),F=$('#s-foot');F.innerHTML='';const back=s.from!=null;panel.setAttribute('aria-label',{find:'Search',hand:'Add a whiskey',restore:'Restore a backup',first:'Add to Home Screen',versus:'Compare',card:'Bartender'}[s.kind]||'Whiskey');
+ if(s.kind==='find'){H.innerHTML=`<div class="field">${ic('search')}<input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Whiskeys" aria-label="Search whiskeys" value="${esc(s.q||'')}"><button type="button" data-a="wipe" aria-label="Clear" id="q-x"><i>${ic('x')}</i></button></div><button type="button" class="rnd" data-a="close" aria-label="Close">${ic('x')}</button>`;body.innerHTML='<div class="bleed" id="hits"></div>';hits(s.q||'');if(fresh)$('#q').focus({preventScroll:true})}
+ else if(s.kind==='hand'){H.innerHTML=head('left','Add a Whiskey');body.innerHTML=`<div class="box" style="margin-top:8px"><label class="line"><span>Name</span><input id="a-n" value="${esc(s.q||'')}" autocomplete="off" style="flex:2.4"></label><label class="line"><span>Type</span><select id="a-r">${Object.entries(KIND).map(([k,v])=>`<option value="${k}"${k==='lb'?' selected':''}>${cap(v)}</option>`).join('')}</select></label><label class="line"><span>Proof</span><input id="a-p" inputmode="decimal" autocomplete="off" placeholder="Optional"></label><label class="line"><span>Age</span><input id="a-a" inputmode="decimal" autocomplete="off" placeholder="Optional"></label></div>`;F.innerHTML=btn('handadd','Add',' main')}
+ else if(s.kind==='restore'){H.innerHTML=head('x','Restore a Backup');body.innerHTML=`<div class="box" style="margin-top:8px"><button type="button" class="line" data-a="file">${ic('in')}<span>Choose a File</span></button><button type="button" class="line" data-a="paste">${ic('table')}<span>Paste a Backup or Link</span></button></div><p class="note" style="padding:10px 18px 0">This adds to what’s here. Where both have a whiskey, the newer rating stays.</p>`}
+ else if(s.kind==='first'){H.innerHTML=head('x','');body.innerHTML=`<div class="first"><h2>Add to Home Screen</h2><p>It opens like an app, works with no signal, and brings your list with it.</p><div class="steps"><div>${ic('dots')}<span><b>Tap the three dots</b><p>They’re beside the address bar. Then tap Share.</p></span></div><div>${ic('addbox')}<span><b>Tap Add to Home Screen</b><p>Scroll down if you don’t see it.</p></span></div><div>${ic('check')}<span><b>Tap Add</b><p>Leave Open as Web App on.</p></span></div></div></div>`}
+ else if(s.kind==='card'){const l=tier('love').slice(0,6).map(o=>o.s),n=tier('no').slice(0,4).map(o=>o.s),B=band(L);H.innerHTML=head('x','');body.innerHTML=`<div class="bar"><h2>Something ${W[1]>1.6*W[2]?'rich':W[2]>1.6*W[1]?'smooth':'rich and smooth'}</h2><p>${esc([B&&`Around ${Math.floor(B.lo)} to ${Math.ceil(B.hi)} proof.`,S.avoid].filter(Boolean).join(' '))}</p><h3>I love</h3><p>${esc(l.join(', '))}</p>${n.length?`<h3>Not for me</h3><p>${esc(n.join(', '))}</p>`:''}</div>`}
+ else if(s.kind==='versus'){const D=nextDuel();if(!D){close();toast('That’s all of them');return}H.innerHTML=head('x','',`<span class="note num">${D.left} left</span>`);body.innerHTML=versus(...D.pair,'settle')}
+ else bottle(s,H,back);if(fresh)body.scrollTop=0};
+const hits=q=>{const h=$('#hits');if(!h)return;$('#q-x').hidden=!q;const w=wants(),end=id=>{const o=S.log[id];return o?.verdict?SAY[o.verdict]:L.length>4?cap(word(chance(id))):''};h.innerHTML=q.trim()?`<div class="rows">${search(q).map(id=>row(id,{end:end(id)})).join('')}<button type="button" class="row" data-a="hand"><i class="pour" style="--s:44px;background:var(--fill);display:grid;place-items:center">${ic('plus')}</i><span class="t"><span><b>Add “${esc(q.trim().slice(0,40))}”</b></span></span></button></div>`:w.length?`<h2>Saved</h2><div class="rows">${w.map(id=>row(id,{end:end(id)})).join('')}</div>`:`<p class="dim" style="padding:16px var(--side)">Over 300 whiskeys. Try a name, or initials like ECBP.</p>`};
+const bottle=(s,H,back)=>{const id=s.id,o=get(id),r=o.rec,v=o.v,N=NOTE[id],t=v?tier(v):[],c=S.cmp?.id===id&&S.cmp,foe=c&&t.filter(x=>x.id!==id)[(c.lo+c.hi)>>1];
+ if(foe){H.innerHTML=head('','',`<button type="button" class="pill" data-a="skip">Skip</button>`);body.innerHTML=versus(o,foe,'cmp');return}
+ H.innerHTML=head(back?'left':'x',esc(o.s),v?back?`<button type="button" class="rnd go" data-a="close" aria-label="Done">${ic('check')}</button>`:'':`<div class="rnd" data-a="want"><button type="button" aria-pressed="${!!r.want}" aria-label="Save to try" style="display:grid">${ic(r.want?'bookmarkF':'bookmark')}</button>${hap}</div>`,true);
+ const who=`<div class="hero">${v?`<button type="button" class="face" data-a="photo" aria-label="${PH.has(id)?'Change the photo':'Add a photo'}">${art(o,96)}${ic('camera')}</button>`:art(o,96)}<h2>${esc(o.n)}</h2><p>${esc(facts(o))}</p></div>`;
+ if(!v){body.innerHTML=`${who}<div class="odds">${L.length>4?`<h3>${CALL[word(chance(id))]}</h3><p>${esc(why(o))}${o.find?` ${['','It’s easy to find.','It takes some hunting.','It’s rare.'][o.find]}`:''}</p>`:''}</div><div class="sec"><h3>Had it?</h3>${rate()}</div>${N||r.note?`<div class="sec">${r.note?`<p>${esc(r.note)}</p>`:''}${N?`<p${r.note?' style="margin-top:12px"':''}>${esc(N.join(' '))}</p>`:''}</div>`:''}${C[id]?'':`<div class="sec box"><button type="button" class="line red" data-a="drop"><span>Delete</span></button></div>`}`;return}
+ const f=(k,l,x,ph='')=>lineIn(k,l,k==='proof'?r.facts?.proof||'':r[k]||'',`${x} placeholder="${esc(ph)}"`);
+ body.innerHTML=`${who}${rate(v)}<div class="place"><b class="num">No. ${L.findIndex(x=>x.id===id)+1} of ${L.length}</b>${t.length>1?'<button type="button" class="pill" data-a="rerank">Compare</button>':''}</div>${r.quote?`<p class="said">“${esc(r.quote)}”</p>`:''}
+ <div class="sec"><h3>What stood out</h3><div class="chips">${Object.keys(TAG).map(k=>`<button type="button" class="chip" data-a="tag" data-t="${k}" aria-pressed="${!!r.tags?.includes(k)}">${TAG[k][0]}</button>`).join('')}</div></div>
+ <div class="sec box"><textarea data-f="note" placeholder="Notes" aria-label="Notes">${esc(r.note||'')}</textarea></div>
+ <div class="box" style="margin-top:14px">${f('where','Where','')}${f('price','Price','')}${f('proof','Proof','inputmode="decimal"',num(C[id]?.proof)??'')}<label class="line"><span>Date</span><input type="date" data-f="on" value="${esc(r.on||'')}"${r.on?'':' data-empty'}></label><label class="line"><span>Own a Bottle</span><input type="checkbox" switch data-own${r.own?' checked':''}></label></div>
+ <div class="box" style="margin-top:14px"><button type="button" class="line" data-a="where" aria-expanded="${!!s.pad}"><span>Place on the Map</span>${ic('down','end')}</button>${s.pad?`<div style="padding-top:14px"><div id="pad" tabindex="0" role="slider" aria-label="Place on the map. Arrow keys move it." aria-valuemin="0" aria-valuemax="100"></div>${r.d!=null?'<div style="padding:0 14px 14px"><button type="button" class="pill" data-a="unplace">Reset</button></div>':''}</div>`:''}</div>
+ <div class="box" style="margin-top:14px">${PH.has(id)?'<button type="button" class="line" data-a="unphoto"><span>Remove Photo</span></button>':''}<button type="button" class="line red" data-a="drop"><span>Delete</span></button></div>`;if(s.pad)drawPad(o)};
+const drawPad=o=>{const e=$('#pad');if(!e)return;const w=e.clientWidth,h=e.clientHeight,X=d=>26+(d-DOM.d0)/(DOM.d1-DOM.d0)*(w-52),Y=b=>26+(b-DOM.b0)/(DOM.b1-DOM.b0)*(h-52);e._xy=(x,y)=>[DOM.d0+(x-26)/(w-52)*(DOM.d1-DOM.d0),DOM.b0+(y-26)/(h-52)*(DOM.b1-DOM.b0)];const put=(x,s,c)=>art(x,s,c).replace('style="',`style="transform:translate(${X(x.d).toFixed(1)}px,${Y(x.b).toFixed(1)}px);`);
+ e.innerHTML=`<div class="g"></div><span class="ax n">Smooth</span><span class="ax s">Sharp</span><span class="ax w">Light</span><span class="ax e">Rich</span>${tier('love').filter(x=>x.id!==o.id).map(x=>put(x,15,' ghost')).join('')}${put(o,34,' me')}`;glow($('.g',e),w,h,x=>DOM.d0+(x-26)/(w-52)*(DOM.d1-DOM.d0),y=>DOM.b0+(y-26)/(h-52)*(DOM.b1-DOM.b0));e.setAttribute('aria-valuenow',Math.round(o.d));e.setAttribute('aria-valuetext',`Richness ${Math.round(o.d)}, sharpness ${Math.round(o.b)}`)};
+/* typed fields save as you go */
+let typing;const keepFields=()=>{clearTimeout(typing);const s=S.sheet;if(s?.kind!=='bottle'||!S.log[s.id]?.verdict)return;const r=S.log[s.id],p={};let diff=false;for(const e of $$('#body [data-f]')){const k=e.dataset.f,v=e.value.trim();if(k==='proof'){const n=num(v),old=r.facts?.proof||'';if(String(n??'')!==String(old)){p.facts={...(r.facts||{}),proof:n?String(n):undefined};if(!n)delete p.facts.proof;diff=true}}else if(v!==(r[k]||'')){p[k]=v||undefined;diff=true}}if(diff)put(s.id,p)};
+
+/* ---------- a word at the bottom, with Undo when it matters ---------- */
+let gone;const toast=(t,undo)=>{const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button type="button">Undo</button>':''}`;e.classList.add('up');clearTimeout(gone);gone=setTimeout(()=>e.classList.remove('up'),undo?6000:2200);if(undo)$('button',e).onclick=()=>{e.classList.remove('up');undo()}};
+
+/* ---------- taps ---------- */
+const A={
+open:e=>open('bottle',{id:e.dataset.id}),find:()=>open('find'),back:()=>open('find',{q:S.sheet.from}),close:()=>close(),wipe:()=>{const q=$('#q');q.value='';S.sheet.q='';hits('');q.focus()},
+view:e=>{if(S.sheet)close();if(S.view===e.dataset.v)return;S.view=e.dataset.v;M.fit=true;render()},keep:e=>{const id=e.dataset.id,on=!S.log[id]?.want,r=clean({...(S.log[id]||{}),want:on||undefined});r.name=C[id]?.n||r.name;if(on||r.facts&&!C[id]){r.up=Date.now();S.log[id]=r}else delete S.log[id];S.changes++;local();ODDS=new Map();const b=$('button',e);b.setAttribute('aria-pressed',on);b.innerHTML=ic(on?'bookmarkF':'bookmark');T.saved()},
+want:()=>{const id=S.sheet.id;put(id,{want:!S.log[id]?.want||undefined});paint()},
+score:e=>{keepFields();const id=S.sheet.id,was=S.log[id]?.verdict;score(id,e.dataset.v);paint();if(S.cmp||!was)body.scrollTop=0;if(!was&&!S.cmp&&Sh.two)go(Sh.top)},cmp:e=>{compare(e.dataset.w);paint();if(!S.cmp&&Sh.two)go(Sh.top)},skip:()=>{S.cmp=null;paint()},rerank:()=>{keepFields();const id=S.sheet.id;S.cmp={id,lo:0,hi:tier(S.log[id].verdict).length-1};paint();body.scrollTop=0},
+versus:()=>open('versus'),settle:e=>{const {w,l,x,y}=e.dataset;settle(w||x,l||y);if(w){const a=S.log[w].rank??0,b=S.log[l].rank??0;if(a>b){S.log[l].rank=a;S.log[w].rank=b;S.log[l].up=S.log[w].up=Date.now();S.changes++;local()}}render();paint()},
+tag:e=>{keepFields();const id=S.sheet.id,t=new Set(S.log[id].tags||[]),k=e.dataset.t;t.has(k)?t.delete(k):t.add(k);put(id,{tags:[...t]});e.setAttribute('aria-pressed',t.has(k));const o=get(id);if(!PH.has(id))$('.face .pour')?.style.setProperty('--c',tint(o.d));drawPad(o)},
+where:()=>{keepFields();const y=body.scrollTop;S.sheet.pad=!S.sheet.pad;paint();body.scrollTop=y;if(S.sheet.pad)$('#pad').scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})},unplace:()=>{keepFields();const y=body.scrollTop;put(S.sheet.id,{d:undefined,b:undefined});paint();body.scrollTop=y},
+drop:()=>{const id=S.sheet.id,old=S.log[id],n=get(id).s,pic=PH.has(id);S.sheet={kind:'gone'};close();delete S.log[id];S.changes++;local();render();toast(`${n} deleted`,()=>{S.log[id]=old;local();render()})},
+fix:e=>{const {id,t}=e.dataset;put(id,t?{tags:[t]}:{ok:true})},hand:()=>open('hand',{q:$('#q')?.value.trim()||''}),
+handadd:()=>{const n=$('#a-n').value.trim();if(!n){$('#a-n').focus();return}const r=$('#a-r').value,p=num($('#a-p').value),a=num($('#a-a').value),id='x-'+(norm(n).replace(/ /g,'-').slice(0,30)||'own')+'-'+Date.now().toString(36).slice(-4);S.log[id]={name:n,want:true,facts:{n,s:n.slice(0,22),r,...(p?{proof:String(p)}:{}),...(a?{age:String(a)}:{}),...guess(r,a,p)}};put(id,{});open('bottle',{id})},
+card:()=>open('card'),restore:()=>open('restore'),file:()=>$('#f-backup').click(),paste:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{toast('Nothing to paste');return}if(await bring(t))close()},
+backup:async()=>{const p=await allPhotos();if(await handOver(`whiskeys-${today()}.json`,'application/json',JSON.stringify({...pack(),...(Object.keys(p).length?{photos:p}:{})}))){S.backup=today();S.changes=0;local();render()}},csv:()=>handOver(`whiskeys-${today()}.csv`,'text/csv',csv()),
+photo:()=>{keepFields();$('#f-photo').click()},unphoto:()=>{keepFields();const id=S.sheet.id;photo(id);pdb('readwrite',s=>s.delete(id));render();paint()}};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-a]');if(g&&A[g.dataset.a]){e.target.closest('.hp')?setTimeout(()=>A[g.dataset.a](g),0):A[g.dataset.a](g);return}const p=e.target.closest('[data-pin]');if(p){pickPin(p.dataset.pin);return}const t=e.target.closest('#tabs [data-t]');if(t&&performance.now()-slid>600)tab(t.dataset.t)});
+/* slide along the bar, or just tap it */
+let slid=-1e4;{const b=$('#tabs');let on=null;const n=e=>{const q=b.getBoundingClientRect();return clamp((e.clientX-q.left-4)/(q.width-8)*4-.5,0,3)};b.addEventListener('pointerdown',e=>{if(e.button)return;on={x:e.clientX,go:false};b.setPointerCapture(e.pointerId);$('#bar').style.setProperty('--n',Math.round(n(e)))});
+ b.addEventListener('pointermove',e=>{if(!on)return;if(Math.abs(e.clientX-on.x)>6)on.go=true;if(on.go){$('#lens').style.transition='none';$('#bar').style.setProperty('--n',n(e))}});b.addEventListener('pointerup',e=>{if(!on)return;on=null;slid=performance.now();$('#lens').style.transition='';tab(['map','had','try','taste'][Math.round(n(e))])});b.addEventListener('pointercancel',()=>{on=null;$('#lens').style.transition='';$('#bar').style.setProperty('--n',['map','had','try','taste'].indexOf(S.tab))})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)close();if(e.target.id==='pad'){const m={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];if(m){e.preventDefault();const o=get(S.sheet.id);place(o.d+m[0],o.b+m[1],true)}}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.sheet.q=e.target.value;hits(e.target.value);body.scrollTop=0}else if(e.target.dataset.f){if(e.target.type==='date')e.target.toggleAttribute('data-empty',!e.target.value);clearTimeout(typing);typing=setTimeout(keepFields,700)}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='h-f'){S.filter=t.value;render();scrollTo(0,0)}else if(t.hasAttribute('data-own')){const own=t.checked;keepFields();put(S.sheet.id,{own:own||undefined})}else if(t.id==='f-backup'&&t.files[0]){const x=await t.files[0].text();t.value='';if(await bring(x)&&S.sheet)close()}
+ else if(t.id==='f-photo'&&t.files[0]){const id=S.sheet?.id,f=t.files[0];t.value='';if(!id)return;try{const u=await shrink(f);photo(id,u);await pdb('readwrite',s=>s.put(u,id));S.changes++;local();render();if(S.sheet?.id===id)paint()}catch{toast('That photo couldn’t be opened')}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keepFields()});addEventListener('pagehide',()=>keepFields());document.addEventListener('touchstart',()=>{},{passive:true});
+/* move a whiskey on the small map by hand */
+let held=false;const place=(d,b,end)=>{const id=S.sheet?.id;if(!id)return;d=clamp(Math.round(d),4,98);b=clamp(Math.round(b),2,92);drawPad({...get(id),d,b});if(end){keepFields();const y=body.scrollTop;put(id,{d,b});paint();body.scrollTop=y;$('#pad')?.focus({preventScroll:true})}},fromPad=e=>{const q=$('#pad').getBoundingClientRect();return $('#pad')._xy(e.clientX-q.left,e.clientY-q.top)};
+body.addEventListener('pointerdown',e=>{const p=e.target.closest('#pad');if(!p)return;held=true;p.setPointerCapture(e.pointerId);place(...fromPad(e))});body.addEventListener('pointermove',e=>{if(held)place(...fromPad(e))});body.addEventListener('pointerup',e=>{if(held){held=false;place(...fromPad(e),true)}});body.addEventListener('pointercancel',()=>{if(held){held=false;paint()}});
+let wide='';const sized=()=>{const k=innerWidth+'x'+innerHeight;if(k===wide)return;const was=wide;wide=k;if(!was)return;if(S.tab==='map'){M.fit=true;T.map()}else if(S.tab==='taste')strip(band(L));if(S.sheet)setY(Math.min(Sh.y,rest()))};new ResizeObserver(sized).observe(document.documentElement);addEventListener('resize',sized);
+
+/* ---------- start ---------- */
+(async()=>{let d=null;try{d=JSON.parse(localStorage.getItem(KEY));S.tipped=localStorage.getItem(KEY+'-tip')}catch{}if(!d)d=await spare('readonly');if(d){S.log=d.bottles||{};S.settled=d.settled||{};S.lean=d.lean||{};S.avoid=d.avoid||'';S.backup=d.backup||null;S.changes=d.changes||0}
+ if(!('switch' in HTMLInputElement.prototype))document.documentElement.classList.add('noswitch');const size=parseFloat(getComputedStyle(document.documentElement).fontSize);if(size>23)document.documentElement.style.fontSize='23px';
+ if(location.hash&&(!APP||!Object.keys(S.log).length))try{if(take(await readLink(location.hash))>0){S.changes=0;local()}}catch{}
+ for(const [id,u] of Object.entries(await allPhotos()))S.log[id]?photo(id,u):pdb('readwrite',s=>s.delete(id));
+ tab('map');navigator.storage?.persist?.().catch(()=>{});if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(IOS&&!APP&&!S.tipped&&L.length){setTimeout(()=>{if(!S.sheet){open('first');try{localStorage.setItem(KEY+'-tip','1')}catch{}}},1500)}})();
+}
+</script>
+</body>
+</html>
