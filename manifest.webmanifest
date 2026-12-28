@@ -1,7 +1,7 @@
 {
  "name": "Whiskey",
  "short_name": "Whiskey",
- "description": "Track, rank and map every whiskey you have had.",
+ "description": "Track, rank and map every whiskey you have had, and the bottles you have at home.",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#ffffff",
