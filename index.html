@@ -2977,7 +2977,7 @@ const tidy=(id,r)=>{if(!OKID.test(id)||!r||typeof r!=='object')return null;const
  if(r.facts&&typeof r.facts==='object'){const f={};for(const k of ['n','s','house','proof','age'])if(r.facts[k]!=null)f[k]=String(r.facts[k]).slice(0,80);if(KIND[r.facts.r])f.r=r.facts.r;for(const k of ['d','b'])if(Number.isFinite(r.facts[k]))f[k]=r.facts[k];if(Object.keys(f).length)o.facts=f}
  if(o.d==null||o.b==null){delete o.d;delete o.b}return o.verdict||o.own||!bare(id,o)?o:null};
 /* somewhere you've tasted: what they pour, and which of those are likely yours */
-const trip=v=>{if(!v||typeof v!=='object'||!OKID.test(v.id)||!v.n)return null;const ids=a=>[...new Set((Array.isArray(a)?a:[]).filter(i=>C[i]||S.log[i]))].slice(0,24),p=ids(v.p);return clean({id:v.id,n:text(v.n,60),w:text(v.w,80),on:DAYS.test(v.on)?v.on:null,q:text(v.q,200),at:text(v.at,80),p,t:ids(v.t).filter(i=>p.includes(i))})};
+const trip=v=>{if(!v||typeof v!=='object'||!OKID.test(v.id)||!v.n)return null;const ids=a=>[...new Set((Array.isArray(a)?a:[]).filter(i=>OKID.test(i)&&(C[i]||S.log[i])))].slice(0,24),p=ids(v.p);return clean({id:v.id,n:text(v.n,60),w:text(v.w,80),on:DAYS.test(v.on)?v.on:null,q:text(v.q,200),at:text(v.at,80),p,t:ids(v.t).filter(i=>p.includes(i))})};
 const trips=d=>{let n=0;for(const k of Object.keys(d.did||{}))if(OKID.test(k))S.did[k]=1;S.visits=S.visits.filter(v=>!S.did[v.id]);for(const v of Array.isArray(d.visits)?d.visits.slice(0,40):[]){const t=trip(v);if(t&&!S.did[t.id]&&!S.visits.some(x=>x.id===t.id)){t.p??=[];t.t??=[];S.visits.push(t);n++}}return n};
 const take=d=>{if(!d||typeof d!=='object'||!d.bottles||typeof d.bottles!=='object')return -1;let n=0;for(const [id,r] of Object.entries(d.bottles)){const mine=S.log[id];if(mine&&(mine.up||0)>=(r?.up||0))continue;const o=tidy(id,r);if(o){S.log[id]=o;n++}}
  for(const k in d.settled||{})if(/^[\w-]+~[\w-]+$/.test(k))S.settled[k]=1;for(const k in d.lean||{})if(KIND[k]&&Number.isFinite(d.lean[k]))S.lean[k]=clamp(d.lean[k],-.4,.4);if(typeof d.avoid==='string'&&!S.avoid)S.avoid=d.avoid.slice(0,120);n+=trips(d);
@@ -2992,12 +2992,16 @@ const fold=d=>{let bottles=0,names=0,places=0,more=false;if(!d||typeof d!=='obje
   const up=(m.bottles||[]).filter(b=>!b.end);if(o.bottles){if(!up.length){m.bottles=[...(m.bottles||[]),...o.bottles];bottles+=o.bottles.length;set=true}else if(up.length===1&&o.bottles.length===1)fill(up[0],o.bottles[0],['tag','got','size'])}
   if(set){m.up=Date.now();more=true}}
  places=trips(d);upgrade();if(bottles||names||places||more)S.changes++;return {bottles,names,places,more}};
-/* a short list written out in a link: L loved, F fine, N not for me, W to try, each best first */
-const spell=t=>{const b={},d={bottles:b,lean:{},settled:{}},say=s=>(s||'').replace(/-/g,' ').replace(/_/g,'’').trim();for(const part of t.split(';')){const i=part.indexOf(':'),k=part.slice(0,i),v=part.slice(i+1);
+/* a short list written out in a link: L loved, F fine, N not for me, W to try, each best first. To add to a list instead: B bottles, V places, move for a whiskey that turned out to be another bottling. */
+const ASKS={pick:'You pick your own pours there. Tap the ones you had.',vary:'They change what they pour. Tap the ones you had.',maybe:'You were deciding whether to stop. Tap anything you had.',blank:'No email says what they poured. Add any you remember.'};
+const spell=t=>{const b={},d={bottles:b,lean:{},settled:{}},say=s=>(s||'').replace(/-/g,' ').replace(/_/g,'’').replace(/~/g,', ').trim();for(const part of t.split(';')){const i=part.indexOf(':'),k=part.slice(0,i),v=part.slice(i+1);
   if(k==='avoid')d.avoid=say(v)+'.';else if(k==='lean')for(const r of v.split(','))d.lean[r]=-.22;else if(k==='won')for(const p of v.split(','))d.settled[p.split('/').sort().join('~')]=1;
   else if(k==='top'){for(const id in b)if(b[id].verdict==='love'&&id!==v)d.settled[[id,v].sort().join('~')]=1}
+  else if(k==='move'){d.add=1;d.move=Object.fromEntries(v.split(',').map(p=>p.split('/')))}
+  else if(k==='B'){d.add=1;v.split(',').forEach((e,n)=>{const [id,x='']=e.split('='),[where,price,got,tag,size]=x.split('/');if(OKID.test(id))b[id]={name:C[id]?.n||id,up:1,where:say(where),price:price&&'$'+price,bottles:[{id:'a'+n,ask:true,got,tag:say(tag),size:+size||null}]}})}
+  else if(k==='V'){d.add=1;d.visits=v.split(',').map(e=>{const [n,w,on,q,p='']=e.split('/'),P=p[0]==='@'?Object.values(C).filter(x=>!x.of&&x.house===say(p.slice(1))).map(x=>x.id):p.split('+').filter(Boolean);return {id:slug(say(n))+'-'+on,n:say(n),w:say(w),on,q:ASKS[q],at:say(n),p:P.map(i=>i.replace('!','')),t:P.filter(i=>i.endsWith('!')).map(i=>i.slice(0,-1))}})}
   else if('LFNW'.includes(k))v.split(',').forEach((e,n)=>{const [id,x='']=e.split('='),[q,where,price,proof]=x.split('/').map(say),r=b[id]={name:C[id]?.n||id,up:1};if(k==='W'){r.want=true;r.note=q}else{Object.assign(r,{verdict:{L:'love',F:'fine',N:'no'}[k],rank:n*10+10,quote:q,where,price:price&&'$'+price});if(proof)r.facts={proof}}})}return d};
-const readLink=async s=>{const m=String(s).match(/#([ska])=(\S+)/);return !m?null:m[1]!=='k'?JSON.parse(await unsqueeze(m[2].match(/^[\w-]+/)[0])):spell(decodeURIComponent(m[2]))};
+const readLink=async s=>{const m=String(s).match(/#([ska])=(\S+)/);return !m?null:m[1]!=='k'&&!m[2].includes(':')?JSON.parse(await unsqueeze(m[2].match(/^[\w-]+/)[0])):spell(decodeURIComponent(m[2]))};
 
 /* ---------- photos: kept apart from the list, so the list stays small ---------- */
 const PH=new Map(),isPhoto=u=>typeof u==='string'&&u.length<3e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
