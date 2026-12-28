@@ -3001,7 +3001,7 @@ const spell=t=>{const b={},d={bottles:b,lean:{},settled:{}},say=s=>(s||'').repla
   else if(k==='B'){d.add=1;v.split(',').forEach((e,n)=>{const [id,x='']=e.split('='),[where,price,got,tag,size]=x.split('/');if(OKID.test(id))b[id]={name:C[id]?.n||id,up:1,where:say(where),price:price&&'$'+price,bottles:[{id:'a'+n,ask:true,got,tag:say(tag),size:+size||null}]}})}
   else if(k==='V'){d.add=1;d.visits=v.split(',').map(e=>{const [n,w,on,q,p='']=e.split('/'),P=p[0]==='@'?Object.values(C).filter(x=>!x.of&&x.house===say(p.slice(1))).map(x=>x.id):p.split('+').filter(Boolean);return {id:slug(say(n))+'-'+on,n:say(n),w:say(w),on,q:ASKS[q],at:say(n),p:P.map(i=>i.replace('!','')),t:P.filter(i=>i.endsWith('!')).map(i=>i.slice(0,-1))}})}
   else if('LFNW'.includes(k))v.split(',').forEach((e,n)=>{const [id,x='']=e.split('='),[q,where,price,proof]=x.split('/').map(say),r=b[id]={name:C[id]?.n||id,up:1};if(k==='W'){r.want=true;r.note=q}else{Object.assign(r,{verdict:{L:'love',F:'fine',N:'no'}[k],rank:n*10+10,quote:q,where,price:price&&'$'+price});if(proof)r.facts={proof}}})}return d};
-const readLink=async s=>{const m=String(s).match(/#([ska])=(\S+)/);return !m?null:m[1]!=='k'&&!m[2].includes(':')?JSON.parse(await unsqueeze(m[2].match(/^[\w-]+/)[0])):spell(decodeURIComponent(m[2]))};
+const readLink=async s=>{const m=String(s).match(/#([ska])=(\S+)/);if(!m)return null;let t=m[2];try{t=decodeURIComponent(t)}catch{}return m[1]==='k'||t.includes(':')?spell(t):JSON.parse(await unsqueeze(t.match(/^[\w-]+/)[0]))};
 
 /* ---------- photos: kept apart from the list, so the list stays small ---------- */
 const PH=new Map(),isPhoto=u=>typeof u==='string'&&u.length<3e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
