@@ -1,5 +1,5 @@
 /* keeps the whole app on the phone, so it opens with no signal */
-const NAME='whiskey-map-20',FILES=["./", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg"];
+const NAME='whiskey-map-21',FILES=["./", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const old=k.filter(n=>n.startsWith('whiskey-map-')&&n!==NAME);await Promise.all(old.map(n=>caches.delete(n)));await self.clients.claim();
  /* anyone still looking at a build from before the shelf gets this one now, not next time */

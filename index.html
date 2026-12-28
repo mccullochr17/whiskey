@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}b
 /* ---------- pages ---------- */
 .page{max-width:680px;margin-inline:auto;padding:calc(var(--top) + 10px) 0 calc(var(--foot) + 62px + 28px);min-height:100dvh}
 .page>h1{padding:3px calc(var(--side) + 104px) 5px var(--side);min-height:44px}
-.page h2{display:flex;align-items:baseline;gap:.4em;padding:26px var(--side) 4px}.page h2 span{font-weight:400;color:var(--ink2)}
+.page h2{display:flex;align-items:baseline;gap:.4em;padding:26px var(--side) 4px}.page h2 span{font-weight:400;color:var(--ink2)}.page h2 .fit{font-size:.682em;white-space:nowrap}@media (max-width:389px){.page h2 .fit{display:none}}
 .page h2 .pill{margin-left:auto;margin-block:-6px;align-self:center}
 #edge{position:fixed;inset:0 0 auto;height:calc(var(--top) + 66px);z-index:10;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(var(--bg) 34%,transparent);-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #top{position:fixed;inset:calc(var(--top) + 10px) 0 auto;height:44px;z-index:11;pointer-events:none;max-width:680px;margin-inline:auto;display:flex;align-items:center;justify-content:flex-end;padding-inline:16px}
@@ -141,7 +141,9 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}b
 
 .hero{display:grid;justify-items:center;text-align:center;margin-bottom:20px}.hero h2{font-size:1.45rem;line-height:1.17;margin-top:13px;text-wrap:balance;padding-inline:12px}.hero p{color:var(--ink2);margin-top:4px}
 .face{position:relative;border-radius:50%}.face svg{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;padding:6px;border-radius:50%;background:light-dark(#fff,#48484a);box-shadow:0 0 0 .5px var(--rim),0 1px 4px #0002}
-.odds{text-align:center;margin-top:-2px}.odds h3{font-size:1.294rem;line-height:1.25;font-weight:700}.odds p{margin-top:5px;text-wrap:pretty}
+.odds{text-align:center;margin-top:-2px}/* an untasted bottle: what it tastes like, then price */
+.sip{text-align:center;margin:-6px 0 18px;display:grid;gap:3px}.sip b{font-weight:500;text-wrap:balance}.sip span{color:var(--ink2);font-size:.941rem}
+.odds h3{font-size:1.294rem;line-height:1.25;font-weight:700}.odds p{margin-top:5px;text-wrap:pretty}
 .sec{margin-top:26px}.sec>h3{margin-bottom:9px}.sec>.note{padding:8px 2px 0}.gap{margin-top:14px}.txt{font-weight:600;color:var(--ink);padding:8px 6px;margin:-8px -2px}
 .own{display:flex;gap:20px;align-items:center;padding-top:30px}.own .ot{flex:1}.own h2{font-size:1.294rem;line-height:1.2;text-wrap:balance}.own p{margin-top:3px;text-wrap:pretty}.own #v-l{display:block;font-weight:600;margin-top:14px}.own #v-t{color:var(--ink2);margin-top:2px;font-size:.941rem;line-height:1.35}.own .pill{margin-top:12px}
 #vial{position:relative;flex:none;padding-inline:4px 26px;touch-action:none;cursor:ns-resize;border-radius:12px}#vial:not([role]){cursor:default}#grip{position:absolute;left:0;right:0;height:44px;margin-top:-22px;pointer-events:none}#grip::before{content:"";position:absolute;left:0;right:15px;top:21px;height:2px;border-radius:1px;background:var(--ink)}#grip::after{content:"";position:absolute;right:0;top:14px;width:16px;height:16px;border-radius:50%;background:var(--ink)}
@@ -235,338 +237,596 @@ textarea{display:block;width:100%;min-height:76px;border:0;background:none;resiz
 <input type="file" id="f-backup" accept=".json,application/json,text/plain" hidden>
 <script>
 {
-const CATALOG=`pappy15|Pappy Van Winkle 15|Pappy 15|Buffalo Trace|wb|107|15|3|94|12|pvw15 family reserve|btw|Van Winkle
-pappy20|Pappy Van Winkle 20|Pappy 20|Buffalo Trace|wb|90.4|20|3|90|36|pvw20 family reserve|btw|Van Winkle
-pappy23|Pappy Van Winkle 23|Pappy 23|Buffalo Trace|wb|95.6|23|3|92|48|pvw23 family reserve|btw|Van Winkle
-rip10|Old Rip Van Winkle 10|Old Rip 10|Buffalo Trace|wb|107|10|3|62|37|orvw pappy 10|btw|Van Winkle
-lotb|Van Winkle 12, Lot B|Lot B 12|Buffalo Trace|wb|90.4|12|3|76|8|special reserve pappy 12|btw|Van Winkle
-vwrye|Van Winkle Family Reserve Rye 13|Van Winkle Rye|Buffalo Trace|ry|95.6|13|3|80|46|pappy rye||Van Winkle
-wgreen|Weller Special Reserve|Weller green|Buffalo Trace|wb|90|~6|2|30|10|green label wsr|btw|Weller
-wred|Weller Antique 107|Weller red|Buffalo Trace|wb|107|~7|2|44|45|red label owa old|btw|Weller
-weller12|Weller 12|Weller 12|Buffalo Trace|wb|90|12|3|56|10|black label|btw|Weller
-wwhite|Weller C.Y.P.B.|Weller white|Buffalo Trace|wb|95|8|3|46|14|white label cypb craft your perfect bourbon|btw|Weller
-wfull|Weller Full Proof|Weller Full Proof|Buffalo Trace|wb|114|~7|3|60|44|blue label wfp|btw|Weller
-wsingle|Weller Single Barrel|Weller orange|Buffalo Trace|wb|97|~7|3|50|18|orange label wsb|btw|Weller
-wlw|William Larue Weller|W.L. Weller|Buffalo Trace|wb|v129|12|3|94|42|wlw btac antique collection|btw|Weller
-btrace|Buffalo Trace|Buffalo Trace|Buffalo Trace|lb|90|~8|1|40|28|bt|bt1|Buffalo Trace
-er10|Eagle Rare 10|Eagle Rare 10|Buffalo Trace|lb|90|10|2|56|24|er10|bt1|Eagle Rare
-er12|Eagle Rare 12|Eagle Rare 12|Buffalo Trace|lb|95|12|2|62|26|er12|bt1|Eagle Rare
-er17|Eagle Rare 17|Eagle Rare 17|Buffalo Trace|lb|101|17|3|88|32|btac antique collection er17|bt1|Eagle Rare
-taylor|E.H. Taylor Bottled in Bond|E.H. Taylor|Buffalo Trace|lb|100|~7|2|60|23|eht small batch colonel eh|bt1|E.H. Taylor
-ehtsb|E.H. Taylor Single Barrel|Taylor Single Barrel|Buffalo Trace|lb|100|~8|3|64|26|eht colonel eh|bt1|E.H. Taylor
-ehtbp|E.H. Taylor Barrel Proof|Taylor Barrel Proof|Buffalo Trace|lb|v129|~7|3|78|58|eht colonel eh|bt1|E.H. Taylor
-eht4|E.H. Taylor Four Grain|Taylor Four Grain|Buffalo Trace|lb|100|12|3|76|24|eht colonel eh||E.H. Taylor
-ehtrye|E.H. Taylor Straight Rye|Taylor Rye|Buffalo Trace|ry|100||3|52|60|eht colonel eh||E.H. Taylor
-gts|George T. Stagg|George T. Stagg|Buffalo Trace|lb|v135|15|3|94|58|gts btac antique collection|bt1|George T. Stagg
-stagg|Stagg|Stagg|Buffalo Trace|lb|v130|~9|3|80|64|stagg jr junior|bt1|Stagg
-handy|Thomas H. Handy Rye|Handy Rye|Buffalo Trace|ry|v127|6|3|70|78|thh btac sazerac||Thomas H. Handy
-saz|Sazerac Rye|Sazerac Rye|Buffalo Trace|ry|90||1|38|52|baby saz||Sazerac
-saz18|Sazerac 18 Rye|Sazerac 18|Buffalo Trace|ry|90|18|3|80|42|btac antique collection||Sazerac
-blantons|Blanton’s Single Barrel|Blanton’s|Buffalo Trace|lb|93|~7|2|54|24|blantons single barrel|bt2|Blanton’s
-bgold|Blanton’s Gold|Blanton’s Gold|Buffalo Trace|lb|103|~7|3|68|28|blantons|bt2|Blanton’s
-sftb|Blanton’s Straight From the Barrel|Blanton’s SFTB|Buffalo Trace|lb|v128|~7|3|75|44|blantons|bt2|Blanton’s
-bblack|Blanton’s Black|Blanton’s Black|Buffalo Trace|lb|80|~7|3|42|20|blantons takara|bt2|Blanton’s
-etl|Elmer T. Lee|Elmer T. Lee|Buffalo Trace|lb|90|~8|3|54|20|etl|bt2|Elmer T. Lee
-rhf|Rock Hill Farms|Rock Hill Farms|Buffalo Trace|lb|100|~8|3|62|30|rhf|bt2|Rock Hill Farms
-hancock|Hancock’s President’s Reserve|Hancock’s|Buffalo Trace|lb|88.9||3|42|26|hancocks|bt2|Hancock’s
-benchmark|Benchmark Old No. 8|Benchmark|Buffalo Trace|lb|80|~4|1|20|42|mcafee|bt1|Benchmark
-traveller|Traveller|Traveller|Buffalo Trace|am|90||1|24|14|traveler chris stapleton||Traveller
-willett8|Willett 8, barrel 548|Willett 8|Willett|wb|134|8|3|85|19|family estate wfe||Willett
-willett9|Willett 9, barrel 2770|Willett 9|Willett|hb|131.6|9|3|78|60|family estate wfe||Willett
-wwheat|Willett Wheated 8 Year|Willett wheated|Willett|wb|108|8|2|64|15|black bottle purple top||Willett
-wpot|Willett Pot Still Reserve|Willett Pot Still|Willett|lb|94||1|44|34|||Willett
-wfeb|Willett Family Estate Bourbon|Willett Estate|Willett|hb|v125|~8|3|80|46|wfe single barrel purple top||Willett
-wfer|Willett Family Estate Rye|Willett Estate Rye|Willett|ry|v112|~4|3|56|66|wfe green top||Willett
-noah|Noah’s Mill|Noah’s Mill|Willett|lb|114.3||2|60|62|noahs||Noah’s Mill
-rowan|Rowan’s Creek|Rowan’s Creek|Willett|lb|100.1||2|46|48|rowans||Rowan’s Creek
-jdrum|Johnny Drum Private Stock|Johnny Drum|Willett|lb|101||2|44|50|||Johnny Drum
-oldbard|Old Bardstown Bottled in Bond|Old Bardstown|Willett|lb|100||2|42|46|||Old Bardstown
-michters|Michter’s 10 Year Bourbon|Michter’s 10|Michter’s|lb|94.4|10|3|86|7|michters single barrel||Michter’s
-mich1|Michter’s US*1 Bourbon|Michter’s Bourbon|Michter’s|lb|91.4||1|44|24|michters us1 small batch||Michter’s
-mrye|Michter’s US*1 Rye|Michter’s Rye|Michter’s|ry|84.8||1|36|42|michters us1||Michter’s
-mrye10|Michter’s 10 Year Rye|Michter’s 10 Rye|Michter’s|ry|92.8|10|3|70|40|michters||Michter’s
-msour|Michter’s US*1 Sour Mash|Michter’s Sour Mash|Michter’s|am|86||2|40|24|michters us1||Michter’s
-mamer|Michter’s US*1 American|Michter’s American|Michter’s|am|83.4||1|38|16|michters us1 unblended||Michter’s
-mtoast|Michter’s Toasted Barrel|Michter’s Toasted|Michter’s|lb|91.4||3|54|28|michters us1||Michter’s
-m20|Michter’s 20 Year Bourbon|Michter’s 20|Michter’s|lb|114.2|20|3|96|28|michters||Michter’s
-bomb|Bomberger’s Declaration|Bomberger’s|Michter’s|lb|108||3|66|36|bombergers||Bomberger’s
-shenk|Shenk’s Homestead|Shenk’s|Michter’s|am|91.2||3|58|28|shenks||Shenk’s
-ecsb|Elijah Craig Small Batch|Elijah Craig|Heaven Hill|lb|94|~8|1|50|36|ec|hh|Elijah Craig
-ecbp|Elijah Craig Barrel Proof|Elijah Craig BP|Heaven Hill|lb|v125|~11|2|82|60|ecbp|hh|Elijah Craig
-ectoast|Elijah Craig Toasted Barrel|Elijah Craig Toasted|Heaven Hill|lb|94||2|56|34|ec|hh|Elijah Craig
-ec18|Elijah Craig 18|Elijah Craig 18|Heaven Hill|lb|90|18|3|84|38|ec18 single barrel|hh|Elijah Craig
-ecrye|Elijah Craig Rye|Elijah Craig Rye|Heaven Hill|ry|94||1|44|50|ec||Elijah Craig
-ewblack|Evan Williams Black|Evan Williams|Heaven Hill|lb|86|~5|1|24|42||hh|Evan Williams
-ewbib|Evan Williams Bottled in Bond|Evan Williams BiB|Heaven Hill|lb|100|~4|1|36|46|white label|hh|Evan Williams
-ewsb|Evan Williams Single Barrel|Evan Williams SB|Heaven Hill|lb|86.6|~8|2|44|28||hh|Evan Williams
-mckenna|Henry McKenna 10|Henry McKenna 10|Heaven Hill|lb|100|10|2|60|46|bottled in bond|hh|Henry McKenna
-larceny|Larceny Small Batch|Larceny|Heaven Hill|wb|92|~6|1|34|26||hhw|Larceny
-larcenybp|Larceny Barrel Proof|Larceny BP|Heaven Hill|wb|v122|~7|2|66|52|lbp|hhw|Larceny
-oldfitz|Old Fitzgerald Bottled in Bond|Old Fitz BiB|Heaven Hill|wb|100|~10|3|74|22|decanter|hhw|Old Fitzgerald
-oldfitz7|Old Fitzgerald 7|Old Fitz 7|Heaven Hill|wb|100|7|2|46|26||hhw|Old Fitzgerald
-hh7|Heaven Hill 7 Bottled in Bond|Heaven Hill 7|Heaven Hill|lb|100|7|2|48|44||hh|Heaven Hill
-hhher|Heaven Hill Heritage Collection|HH Heritage|Heaven Hill|lb|v118|~18|3|92|46|||Heaven Hill
-bernheim|Bernheim Original Wheat|Bernheim|Heaven Hill|am|90|7|1|38|16|wheat whiskey||Bernheim
-ritt|Rittenhouse Rye|Rittenhouse|Heaven Hill|ry|100|~4|1|46|62|bottled in bond||Rittenhouse
-pikes|Pikesville Rye|Pikesville|Heaven Hill|ry|110|6|2|58|66|||Pikesville
-mellow|Mellow Corn|Mellow Corn|Heaven Hill|am|100|4|1|14|54|||Mellow Corn
-beam|Jim Beam White|Jim Beam|Jim Beam|lb|80|4|1|16|56||jb|Jim Beam
-beamblack|Jim Beam Black 7|Jim Beam Black|Jim Beam|lb|90|7|1|36|38||jb|Jim Beam
-bookers|Booker’s|Booker’s|Jim Beam|lb|v126|~7|2|76|74|bookers|jb|Booker’s
-bakers|Baker’s 7|Baker’s 7|Jim Beam|lb|107|7|2|62|56|bakers|jb|Baker’s
-kc9|Knob Creek 9|Knob Creek 9|Jim Beam|lb|100|9|1|58|50|kc small batch|jb|Knob Creek
-kc12|Knob Creek 12|Knob Creek 12|Jim Beam|lb|100|12|2|70|42|kc|jb|Knob Creek
-kc15|Knob Creek 15|Knob Creek 15|Jim Beam|lb|100|15|2|80|42|kc|jb|Knob Creek
-kc18|Knob Creek 18|Knob Creek 18|Jim Beam|lb|100|18|3|84|44|kc|jb|Knob Creek
-kcsb|Knob Creek Single Barrel|Knob Creek SB|Jim Beam|lb|120|9|2|72|62|kc|jb|Knob Creek
-kcrye|Knob Creek Rye|Knob Creek Rye|Jim Beam|ry|100|7|1|46|58|kc||Knob Creek
-basil|Basil Hayden|Basil Hayden|Jim Beam|hb|80||1|26|34|basil haydens|jbh|Basil Hayden
-basil10|Basil Hayden 10|Basil Hayden 10|Jim Beam|hb|80|10|2|44|26|basil haydens|jbh|Basil Hayden
-ogd|Old Grand-Dad Bonded|Old Grand-Dad|Jim Beam|hb|100||1|44|62|ogd bottled in bond granddad|jbh|Old Grand-Dad
-ogd114|Old Grand-Dad 114|Old Grand-Dad 114|Jim Beam|hb|114||2|56|72|ogd granddad|jbh|Old Grand-Dad
-overholt|Old Overholt Bonded|Old Overholt|Jim Beam|ry|100|4|1|34|60|||Old Overholt
-legent|Legent|Legent|Jim Beam|lb|94||1|48|34|||Legent
-makers|Maker’s Mark|Maker’s Mark|Maker’s Mark|wb|90|~6|1|34|20|makers|mm|Maker’s Mark
-makers46|Maker’s Mark 46|Maker’s 46|Maker’s Mark|wb|94|~6|1|44|24|makers|mm|Maker’s Mark
-makerscs|Maker’s Mark Cask Strength|Maker’s Cask|Maker’s Mark|wb|v110|~6|1|56|46|makers|mm|Maker’s Mark
-makersca|Maker’s Mark Cellar Aged|Maker’s Cellar|Maker’s Mark|wb|112.1|~12|3|81|42|makers|mm|Maker’s Mark
-wt101|Wild Turkey 101|Wild Turkey 101|Wild Turkey|lb|101|~7|1|48|56|wt|wt|Wild Turkey
-wt81|Wild Turkey 81|Wild Turkey 81|Wild Turkey|lb|81||1|26|44|wt|wt|Wild Turkey
-rarebreed|Wild Turkey Rare Breed|Rare Breed|Wild Turkey|lb|116.8|~8|1|62|64|wt|wt|Wild Turkey
-rr10|Russell’s Reserve 10|Russell’s 10|Wild Turkey|lb|90|10|1|54|36|russells|wt|Russell’s Reserve
-rrsb|Russell’s Reserve Single Barrel|Russell’s SB|Wild Turkey|lb|110|~9|2|70|52|russells|wt|Russell’s Reserve
-rr13|Russell’s Reserve 13|Russell’s 13|Wild Turkey|lb|114.8|13|3|88|46|russells|wt|Russell’s Reserve
-rr15|Russell’s Reserve 15|Russell’s 15|Wild Turkey|lb|117.2|15|3|92|48|russells|wt|Russell’s Reserve
-wtks|Wild Turkey Kentucky Spirit|Kentucky Spirit|Wild Turkey|lb|101||2|54|52|wt|wt|Wild Turkey
-rr6|Russell’s Reserve 6 Rye|Russell’s Rye|Wild Turkey|ry|90|6|1|42|52|russells||Russell’s Reserve
-longb|Longbranch|Longbranch|Wild Turkey|lb|86||1|34|34|wild turkey||Wild Turkey
-fry|Four Roses|Four Roses|Four Roses|hb|80||1|26|36|yellow label||Four Roses
-frsb|Four Roses Small Batch|Four Roses SmB|Four Roses|hb|90||1|40|40|||Four Roses
-frsel|Four Roses Small Batch Select|Four Roses Select|Four Roses|hb|104||1|54|56|||Four Roses
-frsingle|Four Roses Single Barrel|Four Roses SB|Four Roses|hb|100|~8|1|54|54|||Four Roses
-frle|Four Roses Limited Edition|Four Roses LE|Four Roses|hb|v108|~14|3|86|46|small batch||Four Roses
-of86|Old Forester 86|Old Forester|Brown-Forman|lb|86||1|30|42||of|Old Forester
-of100|Old Forester 100|Old Forester 100|Brown-Forman|lb|100||1|40|54|signature|of|Old Forester
-of1870|Old Forester 1870|Old Forester 1870|Brown-Forman|lb|90||1|38|36|original batch|of|Old Forester
-of1897|Old Forester 1897|Old Forester 1897|Brown-Forman|lb|100||2|46|46|bottled in bond|of|Old Forester
-of1910|Old Forester 1910|Old Forester 1910|Brown-Forman|lb|93||2|58|26|old fine|of|Old Forester
-of1920|Old Forester 1920|Old Forester 1920|Brown-Forman|lb|115||2|64|60|prohibition style|of|Old Forester
-ofbb|Old Forester Birthday Bourbon|Birthday Bourbon|Brown-Forman|lb|v95|~12|3|78|40|ofbb|of|Old Forester
-woodford|Woodford Reserve|Woodford|Brown-Forman|lb|90.4||1|42|42||of|Woodford Reserve
-wfdo|Woodford Reserve Double Oaked|Woodford Double Oaked|Brown-Forman|lb|90.4||1|60|26||of|Woodford Reserve
-wfrye|Woodford Reserve Rye|Woodford Rye|Brown-Forman|ry|90.4||1|34|56|||Woodford Reserve
-wfbp|Woodford Reserve Batch Proof|Woodford BP|Brown-Forman|lb|v122||2|64|64|master’s collection|of|Woodford Reserve
-kok|King of Kentucky|King of Kentucky|Brown-Forman|lb|v130|~16|3|94|52|kok||King of Kentucky
-jack|Jack Daniel’s Old No. 7|Jack|Jack Daniel’s|tn|80|~5|1|16|82|jd black label jack daniels|jd|Jack Daniel’s
-gentleman|Gentleman Jack|Gentleman Jack|Jack Daniel’s|tn|80||1|20|52|jd jack daniels|jd|Jack Daniel’s
-jdsb|Jack Daniel’s Single Barrel|Jack Single Barrel|Jack Daniel’s|tn|94||1|36|62|jd jack daniels select|jd|Jack Daniel’s
-jdsbbp|Jack Daniel’s Single Barrel Barrel Proof|Jack Barrel Proof|Jack Daniel’s|tn|v130||2|58|82|jd sbbp jack daniels|jd|Jack Daniel’s
-jdbond|Jack Daniel’s Bonded|Jack Bonded|Jack Daniel’s|tn|100||1|36|70|jd jack daniels bottled in bond|jd|Jack Daniel’s
-jdtriple|Jack Daniel’s Triple Mash|Jack Triple Mash|Jack Daniel’s|am|100||1|34|60|jd jack daniels||Jack Daniel’s
-jd10|Jack Daniel’s 10|Jack 10|Jack Daniel’s|tn|97|10|3|56|54|jd jack daniels|jd|Jack Daniel’s
-jd12|Jack Daniel’s 12|Jack 12|Jack Daniel’s|tn|107|12|3|66|56|jd jack daniels|jd|Jack Daniel’s
-jd14|Jack Daniel’s 14|Jack 14|Jack Daniel’s|tn|126.3|14|3|78|64|jd jack daniels|jd|Jack Daniel’s
-jdher|Jack Daniel’s Heritage Barrel|Jack Heritage|Jack Daniel’s|tn|100||2|50|56|jd jack daniels|jd|Jack Daniel’s
-sinatra|Jack Daniel’s Sinatra Select|Sinatra Select|Jack Daniel’s|tn|90||2|44|44|jd jack daniels|jd|Jack Daniel’s
-dickel8|George Dickel No. 8|Dickel No. 8|George Dickel|tn|80||1|22|40||gd|George Dickel
-dickel12|George Dickel No. 12|Dickel No. 12|George Dickel|tn|90||1|30|42||gd|George Dickel
-dickelbib|George Dickel Bottled in Bond|Dickel BiB|George Dickel|tn|100|~12|2|50|44||gd|George Dickel
-dickelb|George Dickel Bourbon 8|Dickel Bourbon|George Dickel|lb|90|8|1|36|34||gd|George Dickel
-dickel15|George Dickel 15 Year|Dickel 15|George Dickel|tn|v95|15|2|65|27|single barrel|gd|George Dickel
-nearest|Uncle Nearest 1856|Uncle Nearest 1856|Uncle Nearest|tn|100||1|42|42|||Uncle Nearest
-nearest84|Uncle Nearest 1884|Uncle Nearest 1884|Uncle Nearest|tn|93||1|36|34|||Uncle Nearest
-greenb|Nelson’s Green Brier|Green Brier|Nelson’s|tn|91||1|34|28|nelsons||Nelson’s Green Brier
-belle|Belle Meade Sherry Cask|Belle Meade Sherry|Nelson’s|hb|90.4||2|54|28|||Belle Meade
-pegleg|Peg Leg Porker|Peg Leg Porker|Peg Leg Porker|tn|90||1|28|66|||Peg Leg Porker
-s1792|1792 Small Batch|1792|Barton|lb|93.7||1|42|44|||1792
-f1792|1792 Full Proof|1792 Full Proof|Barton|lb|125||2|66|60|||1792
-w1792|1792 Sweet Wheat|1792 Sweet Wheat|Barton|wb|91.2||3|40|16|||1792
-a1792|1792 Aged 12 Years|1792 12|Barton|lb|96.6|12|2|64|36|||1792
-vob|Very Old Barton 100|Very Old Barton|Barton|lb|100||1|32|50|vob||Very Old Barton
-angels|Angel’s Envy|Angel’s Envy|Angel’s Envy|lb|86.6||1|46|22|angels port||Angel’s Envy
-angelscs|Angel’s Envy Cask Strength|Angel’s Envy Cask|Angel’s Envy|lb|v118||3|68|46|angels||Angel’s Envy
-angelsrye|Angel’s Envy Rye|Angel’s Envy Rye|Angel’s Envy|ry|100||2|42|40|angels rum||Angel’s Envy
-bulleit|Bulleit|Bulleit|Bulleit|hb|90|~6|1|30|52|||Bulleit
-bulleit10|Bulleit 10|Bulleit 10|Bulleit|hb|91.2|10|1|44|44|||Bulleit
-bulleitrye|Bulleit Rye|Bulleit Rye|Bulleit|ry|90||1|28|62|||Bulleit
-barrell|Barrell Bourbon|Barrell Bourbon|Barrell|lb|v115||2|68|56|barrel craft spirits||Barrell
-dovetail|Barrell Dovetail|Dovetail|Barrell|am|v123||2|70|52|||Barrell
-seagrass|Barrell Seagrass|Seagrass|Barrell|ry|v119||2|62|58|||Barrell
-hwdouble|High West Double Rye|High West Double Rye|High West|ry|92||1|32|64|||High West
-hwrend|High West Rendezvous Rye|High West Rendezvous|High West|ry|92||2|46|56|||High West
-hwbour|High West Bourbon|High West Bourbon|High West|lb|92||1|34|44|american prairie||High West
-hwmwnd|High West A Midwinter Night’s Dram|Midwinter Night’s Dram|High West|ry|98.6||3|68|44|mwnd||High West
-hwcamp|High West Campfire|High West Campfire|High West|pk|92||2|44|68|||High West
-wp10|WhistlePig 10|WhistlePig 10|WhistlePig|ry|100|10|1|52|60|whistle pig||WhistlePig
-wp12|WhistlePig 12 Old World|WhistlePig 12|WhistlePig|ry|86|12|2|56|44|whistle pig||WhistlePig
-wp15|WhistlePig 15|WhistlePig 15|WhistlePig|ry|92|15|2|68|44|whistle pig||WhistlePig
-wppb|WhistlePig PiggyBack Rye|PiggyBack|WhistlePig|ry|96.6|6|1|40|60|whistle pig||WhistlePig
-newriff|New Riff Bourbon|New Riff|New Riff|hb|100|4|1|44|60|bottled in bond||New Riff
-wtrail|Wilderness Trail Wheated|Wilderness Trail|Wilderness Trail|wb|100||2|48|32|||Wilderness Trail
-rhdare|Rabbit Hole Dareringer|Dareringer|Rabbit Hole|wb|93||2|52|28|sherry||Rabbit Hole
-penelope|Penelope Architect|Penelope|Penelope|lb|104||2|48|40|||Penelope
-smokew|Smoke Wagon Uncut Unfiltered|Smoke Wagon|Smoke Wagon|hb|v115||2|62|60|||Smoke Wagon
-remus|Remus Repeal Reserve|Remus Repeal|Remus|hb|100||2|66|50|george||Remus
-garrison|Garrison Brothers Small Batch|Garrison Brothers|Garrison Brothers|wb|94||2|52|56|texas||Garrison Brothers
-stillaustin|Still Austin The Musician|Still Austin|Still Austin|hb|98.4||1|46|50|texas||Still Austin
-calumet15|Calumet Farm 15|Calumet 15|Calumet Farm|lb|105|15|2|74|36|||Calumet Farm
-blade|Blade and Bow|Blade and Bow|Blade and Bow|lb|91||1|42|26|||Blade and Bow
-harper15|I.W. Harper 15|I.W. Harper 15|I.W. Harper|lb|86|15|2|68|22|iw||I.W. Harper
-jeffvsb|Jefferson’s Very Small Batch|Jefferson’s|Jefferson’s|lb|82.3||1|34|26|jeffersons||Jefferson’s
-jeffres|Jefferson’s Reserve|Jefferson’s Reserve|Jefferson’s|lb|90.2||1|44|28|jeffersons||Jefferson’s
-jeffocean|Jefferson’s Ocean|Jefferson’s Ocean|Jefferson’s|lb|90||2|46|32|jeffersons aged at sea||Jefferson’s
-widow|Widow Jane 10|Widow Jane 10|Widow Jane|lb|91|10|1|48|40|||Widow Jane
-kyowl|Kentucky Owl Confiscated|Kentucky Owl|Kentucky Owl|lb|96.4||2|52|44|||Kentucky Owl
-bardorig|Bardstown Origin Bourbon|Bardstown Origin|Bardstown|lb|96|6|1|42|44|bbco||Bardstown
-westland|Westland American Oak|Westland|Westland|am|92||1|42|32|single malt||Westland
-balcones|Balcones Texas 1|Balcones|Balcones|am|106||2|60|62|single malt||Balcones
-stran|Stranahan’s Original|Stranahan’s|Stranahan’s|am|94|4|1|40|42|stranahans colorado||Stranahan’s
-redemption|Redemption Rye|Redemption Rye|Redemption|ry|92||1|28|60|||Redemption
-greenriver|Green River|Green River|Green River|lb|90||1|34|44|||Green River
-woodinville|Woodinville Bourbon|Woodinville|Woodinville|hb|90|5|1|44|36|||Woodinville
-jameson|Jameson|Jameson|Midleton|ir|80||1|24|28|||Jameson
-jamesonbb|Jameson Black Barrel|Jameson Black Barrel|Midleton|ir|80||1|40|24|||Jameson
-jameson18|Jameson 18|Jameson 18|Midleton|ir|92|18|2|66|20|||Jameson
-rb12|Redbreast 12|Redbreast 12|Midleton|ir|80|12|1|54|22|red breast||Redbreast
-rb12cs|Redbreast 12 Cask Strength|Redbreast 12 Cask|Midleton|ir|v115|12|2|70|44|red breast||Redbreast
-rb15|Redbreast 15|Redbreast 15|Midleton|ir|92|15|2|66|22|red breast||Redbreast
-red21|Redbreast 21|Redbreast 21|Midleton|ir|92|21|2|79|18|red breast||Redbreast
-rb27|Redbreast 27|Redbreast 27|Midleton|ir|v108|27|3|90|28|red breast||Redbreast
-rblus|Redbreast Lustau|Redbreast Lustau|Midleton|ir|92||2|64|24|red breast sherry||Redbreast
-greenspot|Green Spot|Green Spot|Midleton|ir|80||1|40|22|||Green Spot
-yellowspot|Yellow Spot 12|Yellow Spot|Midleton|ir|92|12|2|56|26|||Yellow Spot
-redspot|Red Spot 15|Red Spot|Midleton|ir|92|15|2|66|24|||Red Spot
-bluespot|Blue Spot 7|Blue Spot|Midleton|ir|v117|7|3|62|46|||Blue Spot
-midleton|Midleton Very Rare|Midleton Very Rare|Midleton|ir|80||2|60|16|mvr middleton||Midleton
-powersjl|Powers John’s Lane 12|Powers John’s Lane|Midleton|ir|92|12|2|60|36|johns||Powers
-powers|Powers Gold|Powers|Midleton|ir|86.4||1|30|36|||Powers
-bush|Bushmills Original|Bushmills|Bushmills|ir|80||1|20|30|||Bushmills
-blackbush|Black Bush|Black Bush|Bushmills|ir|80||1|40|20|||Bushmills
-bush10|Bushmills 10|Bushmills 10|Bushmills|ir|80|10|1|36|16|||Bushmills
-bush12|Bushmills 12|Bushmills 12|Bushmills|ir|80|12|1|44|16|||Bushmills
-bush16|Bushmills 16|Bushmills 16|Bushmills|ir|80|16|2|56|12|||Bushmills
-bush21|Bushmills 21|Bushmills 21|Bushmills|ir|80|21|3|68|7|madeira||Bushmills
-bush25|Bushmills 25|Bushmills 25|Bushmills|ir|92|25|3|76|14|||Bushmills
-bush30|Bushmills 30|Bushmills 30|Bushmills|ir|92|30|3|82|16|||Bushmills
-teeling|Teeling Small Batch|Teeling|Teeling|ir|92||1|38|28|||Teeling
-tully|Tullamore D.E.W.|Tullamore D.E.W.|Tullamore|ir|80||1|20|26|dew||Tullamore D.E.W.
-tully14|Tullamore D.E.W. 14|Tullamore 14|Tullamore|ir|82.6|14|2|46|18|dew||Tullamore D.E.W.
-tully18|Tullamore D.E.W. 18|Tullamore 18|Tullamore|ir|82.6|18|2|56|18|dew||Tullamore D.E.W.
-knap12|Knappogue Castle 12|Knappogue 12|Knappogue|ir||12|1|40|14|||Knappogue Castle
-knap16|Knappogue Castle 16|Knappogue 16|Knappogue|ir||16|2|56|18|sherry||Knappogue Castle
-writers|Writers’ Tears|Writers’ Tears|Writers’ Tears|ir|80||1|38|22|writers||Writers’ Tears
-connemara|Connemara Peated|Connemara|Connemara|pk|80||1|34|66|irish||Connemara
-tyrc16|Tyrconnell 16|Tyrconnell 16|Tyrconnell|ir|92|16|2|56|18|||Tyrconnell
-proper|Proper No. Twelve|Proper No. Twelve|Proper|ir|80||1|14|36|mcgregor 12||Proper No. Twelve
-slane|Slane|Slane|Slane|ir|80||1|28|24|||Slane
-oban|Oban 14|Oban|Oban|pk|86|14|1|50|64|||Oban
-obande|Oban Distillers Edition|Oban Distillers|Oban|pk|86||2|56|54|||Oban
-mac12|Macallan 12|Macallan 12|Macallan|sc|86|12|1|32|50|mccallan sherry oak||Macallan
-mac12dc|Macallan 12 Double Cask|Macallan Double Cask|Macallan|sc|86|12|1|36|38|mccallan||Macallan
-mac15|Macallan 15 Double Cask|Macallan 15|Macallan|sc|86|15|2|48|36|mccallan||Macallan
-mac18|Macallan 18 Sherry Oak|Macallan 18|Macallan|sc|86|18|3|74|34|mccallan||Macallan
-glenlivet12|Glenlivet 12|Glenlivet 12|Glenlivet|sc|80|12|1|28|24|||Glenlivet
-glenlivet15|Glenlivet 15|Glenlivet 15|Glenlivet|sc|80|15|1|42|26|french oak||Glenlivet
-glenlivet18|Glenlivet 18|Glenlivet 18|Glenlivet|sc||18|2|56|26|||Glenlivet
-gfid12|Glenfiddich 12|Glenfiddich 12|Glenfiddich|sc|80|12|1|28|26|||Glenfiddich
-gfid14|Glenfiddich 14 Bourbon Barrel|Glenfiddich 14|Glenfiddich|sc|86|14|1|36|26|||Glenfiddich
-gfid15|Glenfiddich 15 Solera|Glenfiddich 15|Glenfiddich|sc|80|15|1|44|24|||Glenfiddich
-gfid18|Glenfiddich 18|Glenfiddich 18|Glenfiddich|sc|80|18|2|54|26|||Glenfiddich
-gfid21|Glenfiddich 21 Gran Reserva|Glenfiddich 21|Glenfiddich|sc|80|21|2|62|18|rum||Glenfiddich
-gdron12|GlenDronach 12|GlenDronach 12|GlenDronach|sc|86|12|1|54|34|sherry||GlenDronach
-gdron15|GlenDronach 15|GlenDronach 15|GlenDronach|sc|92|15|2|68|34|revival sherry||GlenDronach
-gdron18|GlenDronach 18|GlenDronach 18|GlenDronach|sc|92|18|2|76|32|allardice sherry||GlenDronach
-gdron21|GlenDronach 21|GlenDronach 21|GlenDronach|sc|96|21|3|82|32|parliament sherry||GlenDronach
-gfar12|Glenfarclas 12|Glenfarclas 12|Glenfarclas|sc|86|12|1|46|36|sherry||Glenfarclas
-gfar17|Glenfarclas 17|Glenfarclas 17|Glenfarclas|sc|86|17|2|62|32|sherry||Glenfarclas
-gfar25|Glenfarclas 25|Glenfarclas 25|Glenfarclas|sc|86|25|2|72|30|sherry||Glenfarclas
-gfar105|Glenfarclas 105|Glenfarclas 105|Glenfarclas|sc|120||2|64|64|sherry||Glenfarclas
-aber12|Aberlour 12|Aberlour 12|Aberlour|sc||12|1|44|32|sherry||Aberlour
-abunadh|Aberlour A’bunadh|A’bunadh|Aberlour|sc|v121||2|78|58|abunadh sherry||Aberlour
-balv12|Balvenie 12 DoubleWood|Balvenie 12|Balvenie|sc|86|12|1|42|26|double wood||Balvenie
-balv14|Balvenie 14 Caribbean Cask|Balvenie 14|Balvenie|sc|86|14|1|44|22|rum||Balvenie
-balv21|Balvenie 21 PortWood|Balvenie 21|Balvenie|sc|86|21|3|70|20|port wood||Balvenie
-dalm12|Dalmore 12|Dalmore 12|Dalmore|sc|80|12|1|44|28|||Dalmore
-dalm15|Dalmore 15|Dalmore 15|Dalmore|sc|80|15|2|56|26|||Dalmore
-dalm18|Dalmore 18|Dalmore 18|Dalmore|sc|86|18|3|66|26|||Dalmore
-gmor|Glenmorangie Original|Glenmorangie|Glenmorangie|sc||12|1|30|22|10||Glenmorangie
-gmorlas|Glenmorangie Lasanta|Glenmorangie Lasanta|Glenmorangie|sc|86|12|1|44|26|sherry||Glenmorangie
-gmorqr|Glenmorangie Quinta Ruban|Quinta Ruban|Glenmorangie|sc|92|14|1|50|28|port||Glenmorangie
-gmorsig|Glenmorangie Signet|Signet|Glenmorangie|sc|92||2|68|26|||Glenmorangie
-gmor18|Glenmorangie 18|Glenmorangie 18|Glenmorangie|sc|86|18|2|56|20|||Glenmorangie
-hp12|Highland Park 12|Highland Park 12|Highland Park|pk|86|12|1|44|56|||Highland Park
-hp18|Highland Park 18|Highland Park 18|Highland Park|pk|86|18|2|64|50|||Highland Park
-spring10|Springbank 10|Springbank 10|Springbank|pk|92|10|3|54|64|campbeltown||Springbank
-spring15|Springbank 15|Springbank 15|Springbank|pk|92|15|3|66|58|campbeltown||Springbank
-talisker|Talisker 10|Talisker 10|Talisker|pk|91.6|10|1|44|78|||Talisker
-lag16|Lagavulin 16|Lagavulin 16|Lagavulin|pk|86|16|1|66|88|islay||Lagavulin
-lag8|Lagavulin 8|Lagavulin 8|Lagavulin|pk|96|8|1|48|86|islay||Lagavulin
-laph10|Laphroaig 10|Laphroaig 10|Laphroaig|pk|86|10|1|48|94|islay||Laphroaig
-laphqc|Laphroaig Quarter Cask|Laphroaig Quarter|Laphroaig|pk|96||1|52|92|islay||Laphroaig
-ardbeg|Ardbeg 10|Ardbeg 10|Ardbeg|pk|92|10|1|50|94|islay||Ardbeg
-uigeadail|Ardbeg Uigeadail|Uigeadail|Ardbeg|pk|108.4||2|68|90|islay||Ardbeg
-corry|Ardbeg Corryvreckan|Corryvreckan|Ardbeg|pk|114.2||2|64|94|islay||Ardbeg
-bow12|Bowmore 12|Bowmore 12|Bowmore|pk|80|12|1|40|72|islay||Bowmore
-bow15|Bowmore 15|Bowmore 15|Bowmore|pk|86|15|2|54|66|islay||Bowmore
-caolila|Caol Ila 12|Caol Ila 12|Caol Ila|pk|86|12|1|40|80|islay||Caol Ila
-laddie|Bruichladdich Classic Laddie|Classic Laddie|Bruichladdich|sc|100||1|36|38|islay||Bruichladdich
-portch|Port Charlotte 10|Port Charlotte|Bruichladdich|pk|100|10|1|48|84|islay||Port Charlotte
-bunna12|Bunnahabhain 12|Bunnahabhain 12|Bunnahabhain|sc|92.6|12|1|50|34|islay||Bunnahabhain
-bunna18|Bunnahabhain 18|Bunnahabhain 18|Bunnahabhain|sc|92.6|18|2|70|30|islay||Bunnahabhain
-kilchoman|Kilchoman Machir Bay|Machir Bay|Kilchoman|pk|92||1|42|84|islay||Kilchoman
-jwred|Johnnie Walker Red|Johnnie Red|Johnnie Walker|pk|80||1|14|60|jw label jw||Johnnie Walker
-jwblack|Johnnie Walker Black|Johnnie Black|Johnnie Walker|pk|80|12|1|32|50|jw label jw||Johnnie Walker
-jwdouble|Johnnie Walker Double Black|Johnnie Double Black|Johnnie Walker|pk|80||1|34|62|jw||Johnnie Walker
-jwgreen|Johnnie Walker Green|Johnnie Green|Johnnie Walker|pk|86|15|1|46|44|jw label jw||Johnnie Walker
-jwgold|Johnnie Walker Gold|Johnnie Gold|Johnnie Walker|sc|80||1|34|28|jw label jw||Johnnie Walker
-jw18|Johnnie Walker 18|Johnnie 18|Johnnie Walker|sc|80|18|1|46|30|jw||Johnnie Walker
-jwblue|Johnnie Walker Blue|Johnnie Blue|Johnnie Walker|sc|80||2|60|30|jw label jw||Johnnie Walker
-monkey|Monkey Shoulder|Monkey Shoulder|Monkey Shoulder|sc|86||1|28|26|||Monkey Shoulder
-chivas12|Chivas Regal 12|Chivas 12|Chivas|sc|80|12|1|24|28|||Chivas Regal
-chivas18|Chivas Regal 18|Chivas 18|Chivas|sc|80|18|1|46|24|||Chivas Regal
-dewars|Dewar’s White Label|Dewar’s|Dewar’s|sc|80||1|14|38|dewars||Dewar’s
-grouse|Famous Grouse|Famous Grouse|Famous Grouse|sc|80||1|18|38|||Famous Grouse
-hedonism|Compass Box Hedonism|Hedonism|Compass Box|sc|92||2|41|8|grain||Compass Box
-spicetree|Compass Box Spice Tree|Spice Tree|Compass Box|sc|92||2|44|40|||Compass Box
-craig13|Craigellachie 13|Craigellachie 13|Craigellachie|sc|92|13|1|42|46|||Craigellachie
-mortlach16|Mortlach 16|Mortlach 16|Mortlach|sc|86.8|16|2|62|36|||Mortlach
-clynelish|Clynelish 14|Clynelish 14|Clynelish|sc|92|14|2|44|34|||Clynelish
-arran10|Arran 10|Arran 10|Arran|sc|92|10|1|36|30|||Arran
-dalwhinnie|Dalwhinnie 15|Dalwhinnie 15|Dalwhinnie|sc|86|15|1|38|30|||Dalwhinnie
-cragg|Cragganmore 12|Cragganmore 12|Cragganmore|sc|80|12|1|38|38|||Cragganmore
-auch12|Auchentoshan 12|Auchentoshan 12|Auchentoshan|sc|80|12|1|30|22|||Auchentoshan
-auch3|Auchentoshan Three Wood|Three Wood|Auchentoshan|sc|86||1|46|30|||Auchentoshan
-pult12|Old Pulteney 12|Old Pulteney 12|Old Pulteney|sc||12|1|34|40|||Old Pulteney
-yama12|Yamazaki 12|Yamazaki 12|Suntory|jp|86|12|3|52|26|||Yamazaki
-yama18|Yamazaki 18|Yamazaki 18|Suntory|jp|86|18|3|82|30|||Yamazaki
-haku12|Hakushu 12|Hakushu 12|Suntory|jp|86|12|3|36|42|||Hakushu
-hibiki|Hibiki Harmony|Hibiki Harmony|Suntory|jp|86||2|42|16|||Hibiki
-hibiki17|Hibiki 17|Hibiki 17|Suntory|jp|86|17|3|66|16|||Hibiki
-hibiki21|Hibiki 21|Hibiki 21|Suntory|jp|86|21|3|82|16|||Hibiki
-toki|Suntory Toki|Toki|Suntory|jp|86||1|22|26|||Suntory
-nikkafb|Nikka From the Barrel|Nikka From the Barrel|Nikka|jp|102.8||2|58|40|||Nikka
-nikkacg|Nikka Coffey Grain|Nikka Coffey Grain|Nikka|jp|90||2|40|16|corn||Nikka
-nikkacm|Nikka Coffey Malt|Nikka Coffey Malt|Nikka|jp|90||2|46|22|||Nikka
-yoichi|Nikka Yoichi|Yoichi|Nikka|pk|90||2|48|62|japanese||Nikka
-miyagikyo|Nikka Miyagikyo|Miyagikyo|Nikka|jp|90||2|44|26|||Nikka
-ichiro|Ichiro’s Malt and Grain|Ichiro’s Malt|Chichibu|jp|93||2|44|28|ichiros||Ichiro’s Malt
-hakata|Hakata 16 Sherry Cask|Hakata 16|Hakata|jp|84|16|2|74|31|barley koji||Hakata
-hakata12|Hakata 12 Sherry Cask|Hakata 12|Hakata|jp|84|12|2|62|32|barley koji||Hakata
-iwai|Mars Iwai|Mars Iwai|Mars|jp|80||1|24|28|||Mars
-kavclassic|Kavalan Classic|Kavalan|Kavalan|wo|||1|42|28|taiwan single malt||Kavalan
-kavsherry|Kavalan Solist Sherry|Kavalan Solist Sherry|Kavalan|wo|v115||2|82|54|taiwan||Kavalan
-amrut|Amrut Fusion|Amrut Fusion|Amrut|pk|100||1|52|62|india||Amrut
-starward|Starward Nova|Starward Nova|Starward|wo|82||1|42|26|australia red wine||Starward
-crown|Crown Royal|Crown Royal|Crown Royal|wo|80||1|22|22|canadian||Crown Royal
-lot40|Lot No. 40 Rye|Lot No. 40|Lot 40|ry|86||1|40|58|canadian||Lot No. 40
-encantada|L’Encantada XO Armagnac|L’Encantada XO|L’Encantada|br|v93||2|90|25|lencantada brandy||L’Encantada
-hennvsop|Hennessy V.S.O.P.|Hennessy V.S.O.P.|Hennessy|br|80||1|40|30|cognac||Hennessy
-hennxo|Hennessy X.O.|Hennessy X.O.|Hennessy|br|80||2|66|24|cognac||Hennessy
-remyxo|Rémy Martin XO|Rémy Martin XO|Rémy Martin|br|80||2|66|18|cognac remy||Rémy Martin
-foursquare|Foursquare Epilogue|Foursquare|Foursquare|rm|114|19|2|93|37|barbados rum||Foursquare
-zacapa|Ron Zacapa 23|Zacapa 23|Zacapa|rm|80||1|46|10|rum||Ron Zacapa
-eldorado15|El Dorado 15|El Dorado 15|El Dorado|rm|86|15|1|62|18|rum||El Dorado
-appleton21|Appleton Estate 21|Appleton 21|Appleton|rm|86|21|2|72|24|rum||Appleton Estate`;
+const CATALOG=`pappy15|Pappy Van Winkle 15|Pappy 15|Buffalo Trace|wb|107|15|3|94|12|pvw15 family reserve|btw|Van Winkle||Caramel, cherry and old oak
+pappy20|Pappy Van Winkle 20|Pappy 20|Buffalo Trace|wb|90.4|20|3|90|36|pvw20 family reserve|btw|Van Winkle||Dried fruit, tobacco and dry oak
+pappy23|Pappy Van Winkle 23|Pappy 23|Buffalo Trace|wb|95.6|23|3|92|48|pvw23 family reserve|btw|Van Winkle||Burnt sugar, leather and heavy oak
+rip10|Old Rip Van Winkle 10|Old Rip 10|Buffalo Trace|wb|107|10|3|62|37|orvw pappy 10|btw|Van Winkle||Caramel, baked apple and spice
+lotb|Van Winkle 12, Lot B|Lot B 12|Buffalo Trace|wb|90.4|12|3|76|8|special reserve pappy 12|btw|Van Winkle||Vanilla, toffee and soft oak
+vwrye|Van Winkle Family Reserve Rye 13|Van Winkle Rye|Buffalo Trace|ry|95.6|13|3|80|46|pappy rye||Van Winkle||Cherry, maple and gentle spice
+wgreen|Weller Special Reserve|Weller green|Buffalo Trace|wb|90|~6|2|30|10|green label wsr|btw|Weller|30|Light honey, vanilla and wheat
+wred|Weller Antique 107|Weller red|Buffalo Trace|wb|107|~7|2|44|45|red label owa old|btw|Weller|60|Caramel, cherry and cinnamon
+weller12|Weller 12|Weller 12|Buffalo Trace|wb|90|12|3|56|10|black label|btw|Weller||Soft caramel, cherry and oak
+wwhite|Weller C.Y.P.B.|Weller white|Buffalo Trace|wb|95|8|3|46|14|white label cypb craft your perfect bourbon|btw|Weller||Sweet vanilla and light oak
+wfull|Weller Full Proof|Weller Full Proof|Buffalo Trace|wb|114|~7|3|60|44|blue label wfp|btw|Weller||Caramel, berries and some heat
+wsingle|Weller Single Barrel|Weller orange|Buffalo Trace|wb|97|~7|3|50|18|orange label wsb|btw|Weller||Orange, honey and vanilla
+wlw|William Larue Weller|W.L. Weller|Buffalo Trace|wb|v129|12|3|94|42|wlw btac antique collection|btw|Weller||Dark caramel, fig and big heat
+btrace|Buffalo Trace|Buffalo Trace|Buffalo Trace|lb|90|~8|1|40|28|bt|bt1|Buffalo Trace|30|Vanilla, brown sugar and mint
+er10|Eagle Rare 10|Eagle Rare 10|Buffalo Trace|lb|90|10|2|56|24|er10|bt1|Eagle Rare|45|Toffee, orange peel and oak
+er12|Eagle Rare 12|Eagle Rare 12|Buffalo Trace|lb|95|12|2|62|26|er12|bt1|Eagle Rare|50|Cherry, toffee and more oak
+er17|Eagle Rare 17|Eagle Rare 17|Buffalo Trace|lb|101|17|3|88|32|btac antique collection er17|bt1|Eagle Rare||Dark cherry, leather and old oak
+taylor|E.H. Taylor Bottled in Bond|E.H. Taylor|Buffalo Trace|lb|100|~7|2|60|23|eht small batch colonel eh|bt1|E.H. Taylor|55|Caramel corn, butterscotch and pepper
+ehtsb|E.H. Taylor Single Barrel|Taylor Single Barrel|Buffalo Trace|lb|100|~8|3|64|26|eht colonel eh|bt1|E.H. Taylor||Butterscotch, dark fruit and oak
+ehtbp|E.H. Taylor Barrel Proof|Taylor Barrel Proof|Buffalo Trace|lb|v129|~7|3|78|58|eht colonel eh|bt1|E.H. Taylor||Caramel, cherry and heavy spice
+eht4|E.H. Taylor Four Grain|Taylor Four Grain|Buffalo Trace|lb|100|12|3|76|24|eht colonel eh||E.H. Taylor||Candied fruit, toffee and soft spice
+ehtrye|E.H. Taylor Straight Rye|Taylor Rye|Buffalo Trace|ry|100||3|52|60|eht colonel eh||E.H. Taylor||Mint, black pepper and dried fruit
+gts|George T. Stagg|George T. Stagg|Buffalo Trace|lb|v135|15|3|94|58|gts btac antique collection|bt1|George T. Stagg||Chocolate, molasses and huge heat
+stagg|Stagg|Stagg|Buffalo Trace|lb|v130|~9|3|80|64|stagg jr junior|bt1|Stagg||Brown sugar, cherry and big heat
+handy|Thomas H. Handy Rye|Handy Rye|Buffalo Trace|ry|v127|6|3|70|78|thh btac sazerac||Thomas H. Handy||Cinnamon, clove and fierce heat
+saz|Sazerac Rye|Sazerac Rye|Buffalo Trace|ry|90||1|38|52|baby saz||Sazerac|30|Candied orange, vanilla and clove
+saz18|Sazerac 18 Rye|Sazerac 18|Buffalo Trace|ry|90|18|3|80|42|btac antique collection||Sazerac||Old oak, mint and dried fruit
+blantons|Blanton’s Single Barrel|Blanton’s|Buffalo Trace|lb|93|~7|2|54|24|blantons single barrel|bt2|Blanton’s|80|Caramel, citrus and nutmeg
+bgold|Blanton’s Gold|Blanton’s Gold|Buffalo Trace|lb|103|~7|3|68|28|blantons|bt2|Blanton’s||Honey, dark fruit and baking spice
+sftb|Blanton’s Straight From the Barrel|Blanton’s SFTB|Buffalo Trace|lb|v128|~7|3|75|44|blantons|bt2|Blanton’s||Caramel, nuts and full heat
+bblack|Blanton’s Black|Blanton’s Black|Buffalo Trace|lb|80|~7|3|42|20|blantons takara|bt2|Blanton’s||Light vanilla and citrus
+etl|Elmer T. Lee|Elmer T. Lee|Buffalo Trace|lb|90|~8|3|54|20|etl|bt2|Elmer T. Lee||Honey, clove and soft vanilla
+rhf|Rock Hill Farms|Rock Hill Farms|Buffalo Trace|lb|100|~8|3|62|30|rhf|bt2|Rock Hill Farms||Honey, dark fruit and pepper
+hancock|Hancock’s President’s Reserve|Hancock’s|Buffalo Trace|lb|88.9||3|42|26|hancocks|bt2|Hancock’s||Light honey, corn and fruit
+benchmark|Benchmark Old No. 8|Benchmark|Buffalo Trace|lb|80|~4|1|20|42|mcafee|bt1|Benchmark|15|Thin caramel and corn
+traveller|Traveller|Traveller|Buffalo Trace|am|90||1|24|14|traveler chris stapleton||Traveller|30|Light caramel and vanilla
+willett8|Willett 8, barrel 548|Willett 8|Willett|wb|134|8|3|85|19|family estate wfe||Willett||
+willett9|Willett 9, barrel 2770|Willett 9|Willett|hb|131.6|9|3|78|60|family estate wfe||Willett||
+wwheat|Willett Wheated 8 Year|Willett wheated|Willett|wb|108|8|2|64|15|black bottle purple top||Willett|250|Butterscotch, honey and soft spice
+wpot|Willett Pot Still Reserve|Willett Pot Still|Willett|lb|94||1|44|34|||Willett|60|Vanilla, lemon and caramel
+wfeb|Willett Family Estate Bourbon|Willett Estate|Willett|hb|v125|~8|3|80|46|wfe single barrel purple top||Willett||Dark caramel, cinnamon and heat
+wfer|Willett Family Estate Rye|Willett Estate Rye|Willett|ry|v112|~4|3|56|66|wfe green top||Willett||Mint, pine and big spice
+noah|Noah’s Mill|Noah’s Mill|Willett|lb|114.3||2|60|62|noahs||Noah’s Mill|75|Nuts, burnt sugar and heat
+rowan|Rowan’s Creek|Rowan’s Creek|Willett|lb|100.1||2|46|48|rowans||Rowan’s Creek|55|Caramel, toast and dry oak
+jdrum|Johnny Drum Private Stock|Johnny Drum|Willett|lb|101||2|44|50|||Johnny Drum|45|Vanilla, nuts and dry spice
+oldbard|Old Bardstown Bottled in Bond|Old Bardstown|Willett|lb|100||2|42|46|||Old Bardstown|30|Corn, caramel and light spice
+michters|Michter’s 10 Year Bourbon|Michter’s 10|Michter’s|lb|94.4|10|3|86|7|michters single barrel||Michter’s||Toffee, vanilla and dark chocolate
+mich1|Michter’s US*1 Bourbon|Michter’s Bourbon|Michter’s|lb|91.4||1|44|24|michters us1 small batch||Michter’s|50|Caramel, stone fruit and vanilla
+mrye|Michter’s US*1 Rye|Michter’s Rye|Michter’s|ry|84.8||1|36|42|michters us1||Michter’s|50|Cherry, citrus and mild pepper
+mrye10|Michter’s 10 Year Rye|Michter’s 10 Rye|Michter’s|ry|92.8|10|3|70|40|michters||Michter’s||Toffee, almond and cinnamon
+msour|Michter’s US*1 Sour Mash|Michter’s Sour Mash|Michter’s|am|86||2|40|24|michters us1||Michter’s|50|Cherry, honey and light spice
+mamer|Michter’s US*1 American|Michter’s American|Michter’s|am|83.4||1|38|16|michters us1 unblended||Michter’s|45|Butterscotch, vanilla and dried fruit
+mtoast|Michter’s Toasted Barrel|Michter’s Toasted|Michter’s|lb|91.4||3|54|28|michters us1||Michter’s||Toasted marshmallow, caramel and pepper
+m20|Michter’s 20 Year Bourbon|Michter’s 20|Michter’s|lb|114.2|20|3|96|28|michters||Michter’s||Maple, caramel and old oak
+bomb|Bomberger’s Declaration|Bomberger’s|Michter’s|lb|108||3|66|36|bombergers||Bomberger’s||Dark fruit, malt and oak
+shenk|Shenk’s Homestead|Shenk’s|Michter’s|am|91.2||3|58|28|shenks||Shenk’s||Cocoa, cherry and toasted oak
+ecsb|Elijah Craig Small Batch|Elijah Craig|Heaven Hill|lb|94|~8|1|50|36|ec|hh|Elijah Craig|30|Vanilla, toffee and warm oak
+ecbp|Elijah Craig Barrel Proof|Elijah Craig BP|Heaven Hill|lb|v125|~11|2|82|60|ecbp|hh|Elijah Craig|75|Brown sugar, cinnamon and big heat
+ectoast|Elijah Craig Toasted Barrel|Elijah Craig Toasted|Heaven Hill|lb|94||2|56|34|ec|hh|Elijah Craig|50|Toasted sugar, chocolate and oak
+ec18|Elijah Craig 18|Elijah Craig 18|Heaven Hill|lb|90|18|3|84|38|ec18 single barrel|hh|Elijah Craig||Caramel, nutmeg and old oak
+ecrye|Elijah Craig Rye|Elijah Craig Rye|Heaven Hill|ry|94||1|44|50|ec||Elijah Craig|35|Honey, dark chocolate and spice
+ewblack|Evan Williams Black|Evan Williams|Heaven Hill|lb|86|~5|1|24|42||hh|Evan Williams|15|Vanilla, corn and light pepper
+ewbib|Evan Williams Bottled in Bond|Evan Williams BiB|Heaven Hill|lb|100|~4|1|36|46|white label|hh|Evan Williams|20|Caramel, corn and pepper
+ewsb|Evan Williams Single Barrel|Evan Williams SB|Heaven Hill|lb|86.6|~8|2|44|28||hh|Evan Williams|40|Vanilla, honey and baked apple
+mckenna|Henry McKenna 10|Henry McKenna 10|Heaven Hill|lb|100|10|2|60|46|bottled in bond|hh|Henry McKenna|65|Dark caramel, pepper and oak
+larceny|Larceny Small Batch|Larceny|Heaven Hill|wb|92|~6|1|34|26||hhw|Larceny|30|Butterscotch, bread and honey
+larcenybp|Larceny Barrel Proof|Larceny BP|Heaven Hill|wb|v122|~7|2|66|52|lbp|hhw|Larceny|65|Toffee, cherry and hot cinnamon
+oldfitz|Old Fitzgerald Bottled in Bond|Old Fitz BiB|Heaven Hill|wb|100|~10|3|74|22|decanter|hhw|Old Fitzgerald||Fig, toffee and soft oak
+oldfitz7|Old Fitzgerald 7|Old Fitz 7|Heaven Hill|wb|100|7|2|46|26||hhw|Old Fitzgerald|60|Honey, caramel and soft wheat
+hh7|Heaven Hill 7 Bottled in Bond|Heaven Hill 7|Heaven Hill|lb|100|7|2|48|44||hh|Heaven Hill|40|Caramel, pepper and dry oak
+hhher|Heaven Hill Heritage Collection|HH Heritage|Heaven Hill|lb|v118|~18|3|92|46|||Heaven Hill||Dark oak, molasses and tobacco
+bernheim|Bernheim Original Wheat|Bernheim|Heaven Hill|am|90|7|1|38|16|wheat whiskey||Bernheim|30|Honey, toffee and soft wheat
+ritt|Rittenhouse Rye|Rittenhouse|Heaven Hill|ry|100|~4|1|46|62|bottled in bond||Rittenhouse|30|Cocoa, citrus and cinnamon
+pikes|Pikesville Rye|Pikesville|Heaven Hill|ry|110|6|2|58|66|||Pikesville|55|Dark honey, clove and heat
+mellow|Mellow Corn|Mellow Corn|Heaven Hill|am|100|4|1|14|54|||Mellow Corn|20|Sweet corn, hay and vanilla
+beam|Jim Beam White|Jim Beam|Jim Beam|lb|80|4|1|16|56||jb|Jim Beam|20|Thin corn, caramel and pepper
+beamblack|Jim Beam Black 7|Jim Beam Black|Jim Beam|lb|90|7|1|36|38||jb|Jim Beam|25|Caramel, vanilla and toasted oak
+bookers|Booker’s|Booker’s|Jim Beam|lb|v126|~7|2|76|74|bookers|jb|Booker’s|100|Peanut, vanilla and huge heat
+bakers|Baker’s 7|Baker’s 7|Jim Beam|lb|107|7|2|62|56|bakers|jb|Baker’s|60|Roasted nuts, vanilla and pepper
+kc9|Knob Creek 9|Knob Creek 9|Jim Beam|lb|100|9|1|58|50|kc small batch|jb|Knob Creek|40|Roasted nuts, caramel and oak
+kc12|Knob Creek 12|Knob Creek 12|Jim Beam|lb|100|12|2|70|42|kc|jb|Knob Creek|70|Dark caramel, nuts and oak
+kc15|Knob Creek 15|Knob Creek 15|Jim Beam|lb|100|15|2|80|42|kc|jb|Knob Creek|110|Molasses, cherry and deep oak
+kc18|Knob Creek 18|Knob Creek 18|Jim Beam|lb|100|18|3|84|44|kc|jb|Knob Creek||Burnt caramel, leather and oak
+kcsb|Knob Creek Single Barrel|Knob Creek SB|Jim Beam|lb|120|9|2|72|62|kc|jb|Knob Creek|55|Vanilla, nuts and big oak
+kcrye|Knob Creek Rye|Knob Creek Rye|Jim Beam|ry|100|7|1|46|58|kc||Knob Creek|40|Vanilla, oak and green herbs
+basil|Basil Hayden|Basil Hayden|Jim Beam|hb|80||1|26|34|basil haydens|jbh|Basil Hayden|40|Light honey, tea and pepper
+basil10|Basil Hayden 10|Basil Hayden 10|Jim Beam|hb|80|10|2|44|26|basil haydens|jbh|Basil Hayden|85|Toffee, citrus and light oak
+ogd|Old Grand-Dad Bonded|Old Grand-Dad|Jim Beam|hb|100||1|44|62|ogd bottled in bond granddad|jbh|Old Grand-Dad|25|Orange, caramel and black pepper
+ogd114|Old Grand-Dad 114|Old Grand-Dad 114|Jim Beam|hb|114||2|56|72|ogd granddad|jbh|Old Grand-Dad|30|Peanut, rye spice and heat
+overholt|Old Overholt Bonded|Old Overholt|Jim Beam|ry|100|4|1|34|60|||Old Overholt|30|Citrus, grain and black pepper
+legent|Legent|Legent|Jim Beam|lb|94||1|48|34|||Legent|30|Dried fruit, sherry and spice
+makers|Maker’s Mark|Maker’s Mark|Maker’s Mark|wb|90|~6|1|34|20|makers|mm|Maker’s Mark|30|Caramel, vanilla and soft wheat
+makers46|Maker’s Mark 46|Maker’s 46|Maker’s Mark|wb|94|~6|1|44|24|makers|mm|Maker’s Mark|40|Toasted vanilla, caramel and spice
+makerscs|Maker’s Mark Cask Strength|Maker’s Cask|Maker’s Mark|wb|v110|~6|1|56|46|makers|mm|Maker’s Mark|55|Caramel, cherry and warm spice
+makersca|Maker’s Mark Cellar Aged|Maker’s Cellar|Maker’s Mark|wb|112.1|~12|3|81|42|makers|mm|Maker’s Mark||Browned butter, cherry and oak
+wt101|Wild Turkey 101|Wild Turkey 101|Wild Turkey|lb|101|~7|1|48|56|wt|wt|Wild Turkey|30|Caramel, vanilla and bold spice
+wt81|Wild Turkey 81|Wild Turkey 81|Wild Turkey|lb|81||1|26|44|wt|wt|Wild Turkey|25|Light caramel and pepper
+rarebreed|Wild Turkey Rare Breed|Rare Breed|Wild Turkey|lb|116.8|~8|1|62|64|wt|wt|Wild Turkey|50|Toffee, orange and hot pepper
+rr10|Russell’s Reserve 10|Russell’s 10|Wild Turkey|lb|90|10|1|54|36|russells|wt|Russell’s Reserve|45|Vanilla, toffee and gentle oak
+rrsb|Russell’s Reserve Single Barrel|Russell’s SB|Wild Turkey|lb|110|~9|2|70|52|russells|wt|Russell’s Reserve|70|Toffee, cherry and bold oak
+rr13|Russell’s Reserve 13|Russell’s 13|Wild Turkey|lb|114.8|13|3|88|46|russells|wt|Russell’s Reserve||Dark cherry, tobacco and oak
+rr15|Russell’s Reserve 15|Russell’s 15|Wild Turkey|lb|117.2|15|3|92|48|russells|wt|Russell’s Reserve||Dark fruit, leather and old oak
+wtks|Wild Turkey Kentucky Spirit|Kentucky Spirit|Wild Turkey|lb|101||2|54|52|wt|wt|Wild Turkey|60|Honey, almond and spicy oak
+rr6|Russell’s Reserve 6 Rye|Russell’s Rye|Wild Turkey|ry|90|6|1|42|52|russells||Russell’s Reserve|50|Peppermint, vanilla and pepper
+longb|Longbranch|Longbranch|Wild Turkey|lb|86||1|34|34|wild turkey||Wild Turkey|40|Vanilla, citrus and light caramel
+fry|Four Roses|Four Roses|Four Roses|hb|80||1|26|36|yellow label||Four Roses|25|Light fruit, honey and floral spice
+frsb|Four Roses Small Batch|Four Roses SmB|Four Roses|hb|90||1|40|40|||Four Roses|35|Red berries, honey and spice
+frsel|Four Roses Small Batch Select|Four Roses Select|Four Roses|hb|104||1|54|56|||Four Roses|60|Raspberry, vanilla and clove
+frsingle|Four Roses Single Barrel|Four Roses SB|Four Roses|hb|100|~8|1|54|54|||Four Roses|50|Plum, cherry and maple spice
+frle|Four Roses Limited Edition|Four Roses LE|Four Roses|hb|v108|~14|3|86|46|small batch||Four Roses||Candied fruit, honey and oak
+of86|Old Forester 86|Old Forester|Brown-Forman|lb|86||1|30|42||of|Old Forester|25|Vanilla, banana and light spice
+of100|Old Forester 100|Old Forester 100|Brown-Forman|lb|100||1|40|54|signature|of|Old Forester|30|Cinnamon, vanilla and oak
+of1870|Old Forester 1870|Old Forester 1870|Brown-Forman|lb|90||1|38|36|original batch|of|Old Forester|45|Cherry, clove and vanilla
+of1897|Old Forester 1897|Old Forester 1897|Brown-Forman|lb|100||2|46|46|bottled in bond|of|Old Forester|50|Caramel, spice and dry oak
+of1910|Old Forester 1910|Old Forester 1910|Brown-Forman|lb|93||2|58|26|old fine|of|Old Forester|55|Milk chocolate, caramel and oatmeal cookie
+of1920|Old Forester 1920|Old Forester 1920|Brown-Forman|lb|115||2|64|60|prohibition style|of|Old Forester|60|Dark chocolate, cherry and heat
+ofbb|Old Forester Birthday Bourbon|Birthday Bourbon|Brown-Forman|lb|v95|~12|3|78|40|ofbb|of|Old Forester||Caramel, spice and old oak
+woodford|Woodford Reserve|Woodford|Brown-Forman|lb|90.4||1|42|42||of|Woodford Reserve|35|Dried fruit, vanilla and cocoa
+wfdo|Woodford Reserve Double Oaked|Woodford Double Oaked|Brown-Forman|lb|90.4||1|60|26||of|Woodford Reserve|60|Dark caramel, hazelnut and chocolate
+wfrye|Woodford Reserve Rye|Woodford Rye|Brown-Forman|ry|90.4||1|34|56|||Woodford Reserve|35|Pepper, honey and mint
+wfbp|Woodford Reserve Batch Proof|Woodford BP|Brown-Forman|lb|v122||2|64|64|master’s collection|of|Woodford Reserve|140|Dark fruit, cocoa and heat
+kok|King of Kentucky|King of Kentucky|Brown-Forman|lb|v130|~16|3|94|52|kok||King of Kentucky||Burnt sugar, leather and big heat
+jack|Jack Daniel’s Old No. 7|Jack|Jack Daniel’s|tn|80|~5|1|16|82|jd black label jack daniels|jd|Jack Daniel’s|25|Banana, charcoal and corn
+gentleman|Gentleman Jack|Gentleman Jack|Jack Daniel’s|tn|80||1|20|52|jd jack daniels|jd|Jack Daniel’s|30|Light caramel and charcoal
+jdsb|Jack Daniel’s Single Barrel|Jack Single Barrel|Jack Daniel’s|tn|94||1|36|62|jd jack daniels select|jd|Jack Daniel’s|55|Banana, oak and pepper
+jdsbbp|Jack Daniel’s Single Barrel Barrel Proof|Jack Barrel Proof|Jack Daniel’s|tn|v130||2|58|82|jd sbbp jack daniels|jd|Jack Daniel’s|70|Maple, banana and huge heat
+jdbond|Jack Daniel’s Bonded|Jack Bonded|Jack Daniel’s|tn|100||1|36|70|jd jack daniels bottled in bond|jd|Jack Daniel’s|35|Caramel, banana and pepper
+jdtriple|Jack Daniel’s Triple Mash|Jack Triple Mash|Jack Daniel’s|am|100||1|34|60|jd jack daniels||Jack Daniel’s|35|Caramel, malt and spice
+jd10|Jack Daniel’s 10|Jack 10|Jack Daniel’s|tn|97|10|3|56|54|jd jack daniels|jd|Jack Daniel’s||Butterscotch, banana and oak
+jd12|Jack Daniel’s 12|Jack 12|Jack Daniel’s|tn|107|12|3|66|56|jd jack daniels|jd|Jack Daniel’s||Cocoa, tobacco and dark fruit
+jd14|Jack Daniel’s 14|Jack 14|Jack Daniel’s|tn|126.3|14|3|78|64|jd jack daniels|jd|Jack Daniel’s||Maple, leather and huge heat
+jdher|Jack Daniel’s Heritage Barrel|Jack Heritage|Jack Daniel’s|tn|100||2|50|56|jd jack daniels|jd|Jack Daniel’s|70|Toasted oak, caramel and spice
+sinatra|Jack Daniel’s Sinatra Select|Sinatra Select|Jack Daniel’s|tn|90||2|44|44|jd jack daniels|jd|Jack Daniel’s|160|Toasted oak, vanilla and caramel
+dickel8|George Dickel No. 8|Dickel No. 8|George Dickel|tn|80||1|22|40||gd|George Dickel|25|Corn, maple and light vanilla
+dickel12|George Dickel No. 12|Dickel No. 12|George Dickel|tn|90||1|30|42||gd|George Dickel|30|Maple, vanilla and dry oak
+dickelbib|George Dickel Bottled in Bond|Dickel BiB|George Dickel|tn|100|~12|2|50|44||gd|George Dickel|50|Cherry, peanut and maple
+dickelb|George Dickel Bourbon 8|Dickel Bourbon|George Dickel|lb|90|8|1|36|34||gd|George Dickel|35|Cherry, vanilla and light oak
+dickel15|George Dickel 15 Year|Dickel 15|George Dickel|tn|v95|15|2|65|27|single barrel|gd|George Dickel|70|Cherry, vanilla and old oak
+nearest|Uncle Nearest 1856|Uncle Nearest 1856|Uncle Nearest|tn|100||1|42|42|||Uncle Nearest|60|Caramel, maple and baking spice
+nearest84|Uncle Nearest 1884|Uncle Nearest 1884|Uncle Nearest|tn|93||1|36|34|||Uncle Nearest|45|Apricot, caramel and light spice
+greenb|Nelson’s Green Brier|Green Brier|Nelson’s|tn|91||1|34|28|nelsons||Nelson’s Green Brier|30|Honey, vanilla and baked apple
+belle|Belle Meade Sherry Cask|Belle Meade Sherry|Nelson’s|hb|90.4||2|54|28|||Belle Meade|65|Raisin, nuts and sherry
+pegleg|Peg Leg Porker|Peg Leg Porker|Peg Leg Porker|tn|90||1|28|66|||Peg Leg Porker|45|Vanilla, caramel and dry spice
+s1792|1792 Small Batch|1792|Barton|lb|93.7||1|42|44|||1792|30|Caramel, apple and pepper
+f1792|1792 Full Proof|1792 Full Proof|Barton|lb|125||2|66|60|||1792|50|Toffee, vanilla and big heat
+w1792|1792 Sweet Wheat|1792 Sweet Wheat|Barton|wb|91.2||3|40|16|||1792||Honey, butterscotch and soft wheat
+a1792|1792 Aged 12 Years|1792 12|Barton|lb|96.6|12|2|64|36|||1792|60|Cherry, butterscotch and oak
+vob|Very Old Barton 100|Very Old Barton|Barton|lb|100||1|32|50|vob||Very Old Barton|20|Corn, caramel and pepper
+angels|Angel’s Envy|Angel’s Envy|Angel’s Envy|lb|86.6||1|46|22|angels port||Angel’s Envy|50|Vanilla, raisin and maple
+angelscs|Angel’s Envy Cask Strength|Angel’s Envy Cask|Angel’s Envy|lb|v118||3|68|46|angels||Angel’s Envy||Dark fruit, port and heat
+angelsrye|Angel’s Envy Rye|Angel’s Envy Rye|Angel’s Envy|ry|100||2|42|40|angels rum||Angel’s Envy|75|Maple, rum and brown sugar
+bulleit|Bulleit|Bulleit|Bulleit|hb|90|~6|1|30|52|||Bulleit|30|Orange, oak and rye spice
+bulleit10|Bulleit 10|Bulleit 10|Bulleit|hb|91.2|10|1|44|44|||Bulleit|45|Vanilla, dried fruit and spice
+bulleitrye|Bulleit Rye|Bulleit Rye|Bulleit|ry|90||1|28|62|||Bulleit|30|Cherry, clove and sharp pepper
+barrell|Barrell Bourbon|Barrell Bourbon|Barrell|lb|v115||2|68|56|barrel craft spirits||Barrell|80|Caramel, ripe fruit and big heat
+dovetail|Barrell Dovetail|Dovetail|Barrell|am|v123||2|70|52|||Barrell|85|Dark fruit, molasses and rum
+seagrass|Barrell Seagrass|Seagrass|Barrell|ry|v119||2|62|58|||Barrell|85|Apricot, honey and herbs
+hwdouble|High West Double Rye|High West Double Rye|High West|ry|92||1|32|64|||High West|35|Cinnamon, mint and sharp rye
+hwrend|High West Rendezvous Rye|High West Rendezvous|High West|ry|92||2|46|56|||High West|65|Honey, vanilla and baking spice
+hwbour|High West Bourbon|High West Bourbon|High West|lb|92||1|34|44|american prairie||High West|35|Honey, vanilla and light caramel
+hwmwnd|High West A Midwinter Night’s Dram|Midwinter Night’s Dram|High West|ry|98.6||3|68|44|mwnd||High West||Plum, port and gingerbread
+hwcamp|High West Campfire|High West Campfire|High West|pk|92||2|44|68|||High West|65|Honey, fruit and campfire smoke
+wp10|WhistlePig 10|WhistlePig 10|WhistlePig|ry|100|10|1|52|60|whistle pig||WhistlePig|75|Caramel, orange and rye spice
+wp12|WhistlePig 12 Old World|WhistlePig 12|WhistlePig|ry|86|12|2|56|44|whistle pig||WhistlePig|130|Raisin, honey and soft spice
+wp15|WhistlePig 15|WhistlePig 15|WhistlePig|ry|92|15|2|68|44|whistle pig||WhistlePig|200|Maple, burnt sugar and oak
+wppb|WhistlePig PiggyBack Rye|PiggyBack|WhistlePig|ry|96.6|6|1|40|60|whistle pig||WhistlePig|45|Rye spice, citrus and cardamom
+newriff|New Riff Bourbon|New Riff|New Riff|hb|100|4|1|44|60|bottled in bond||New Riff|40|Butterscotch, clove and pepper
+wtrail|Wilderness Trail Wheated|Wilderness Trail|Wilderness Trail|wb|100||2|48|32|||Wilderness Trail|50|Caramel, butterscotch and bread
+rhdare|Rabbit Hole Dareringer|Dareringer|Rabbit Hole|wb|93||2|52|28|sherry||Rabbit Hole|80|Raisin, nuts and sherry
+penelope|Penelope Architect|Penelope|Penelope|lb|104||2|48|40|||Penelope|55|Caramel, toasted oak and spice
+smokew|Smoke Wagon Uncut Unfiltered|Smoke Wagon|Smoke Wagon|hb|v115||2|62|60|||Smoke Wagon|65|Cherry, cinnamon and heat
+remus|Remus Repeal Reserve|Remus Repeal|Remus|hb|100||2|66|50|george||Remus|90|Dark cherry, leather and spice
+garrison|Garrison Brothers Small Batch|Garrison Brothers|Garrison Brothers|wb|94||2|52|56|texas||Garrison Brothers|80|Butterscotch, honey and oak
+stillaustin|Still Austin The Musician|Still Austin|Still Austin|hb|98.4||1|46|50|texas||Still Austin|45|Stone fruit, almond and spice
+calumet15|Calumet Farm 15|Calumet 15|Calumet Farm|lb|105|15|2|74|36|||Calumet Farm|140|Butterscotch, dried fruit and oak
+blade|Blade and Bow|Blade and Bow|Blade and Bow|lb|91||1|42|26|||Blade and Bow|50|Apricot, honey and roasted grain
+harper15|I.W. Harper 15|I.W. Harper 15|I.W. Harper|lb|86|15|2|68|22|iw||I.W. Harper|100|Vanilla, raisin and soft oak
+jeffvsb|Jefferson’s Very Small Batch|Jefferson’s|Jefferson’s|lb|82.3||1|34|26|jeffersons||Jefferson’s|40|Light vanilla, berries and toffee
+jeffres|Jefferson’s Reserve|Jefferson’s Reserve|Jefferson’s|lb|90.2||1|44|28|jeffersons||Jefferson’s|55|Toffee, vanilla and tobacco
+jeffocean|Jefferson’s Ocean|Jefferson’s Ocean|Jefferson’s|lb|90||2|46|32|jeffersons aged at sea||Jefferson’s|80|Caramel, dried fruit and sea salt
+widow|Widow Jane 10|Widow Jane 10|Widow Jane|lb|91|10|1|48|40|||Widow Jane|80|Maple, vanilla and cherry
+kyowl|Kentucky Owl Confiscated|Kentucky Owl|Kentucky Owl|lb|96.4||2|52|44|||Kentucky Owl|125|Toffee, light fruit and spice
+bardorig|Bardstown Origin Bourbon|Bardstown Origin|Bardstown|lb|96|6|1|42|44|bbco||Bardstown|45|Caramel, nutmeg and vanilla
+westland|Westland American Oak|Westland|Westland|am|92||1|42|32|single malt||Westland|75|Custard, banana and chocolate
+balcones|Balcones Texas 1|Balcones|Balcones|am|106||2|60|62|single malt||Balcones|65|Stone fruit, honey and toast
+stran|Stranahan’s Original|Stranahan’s|Stranahan’s|am|94|4|1|40|42|stranahans colorado||Stranahan’s|50|Butterscotch, brown sugar and spice
+redemption|Redemption Rye|Redemption Rye|Redemption|ry|92||1|28|60|||Redemption|30|Rye spice, citrus and mint
+greenriver|Green River|Green River|Green River|lb|90||1|34|44|||Green River|35|Caramel, orange and cinnamon
+woodinville|Woodinville Bourbon|Woodinville|Woodinville|hb|90|5|1|44|36|||Woodinville|40|Caramel, vanilla bean and spice
+jameson|Jameson|Jameson|Midleton|ir|80||1|24|28|||Jameson|30|Light vanilla, nuts and spice
+jamesonbb|Jameson Black Barrel|Jameson Black Barrel|Midleton|ir|80||1|40|24|||Jameson|40|Butterscotch, vanilla and charred oak
+jameson18|Jameson 18|Jameson 18|Midleton|ir|92|18|2|66|20|||Jameson|170|Toffee, sherry and soft oak
+rb12|Redbreast 12|Redbreast 12|Midleton|ir|80|12|1|54|22|red breast||Redbreast|75|Nuts, dried fruit and sherry
+rb12cs|Redbreast 12 Cask Strength|Redbreast 12 Cask|Midleton|ir|v115|12|2|70|44|red breast||Redbreast|110|Fig, cinnamon and creamy heat
+rb15|Redbreast 15|Redbreast 15|Midleton|ir|92|15|2|66|22|red breast||Redbreast|140|Dried fruit, vanilla and fruitcake
+red21|Redbreast 21|Redbreast 21|Midleton|ir|92|21|2|79|18|red breast||Redbreast|350|Creamy vanilla, honey and dried fruit
+rb27|Redbreast 27|Redbreast 27|Midleton|ir|v108|27|3|90|28|red breast||Redbreast||Port, dried fruit and old oak
+rblus|Redbreast Lustau|Redbreast Lustau|Midleton|ir|92||2|64|24|red breast sherry||Redbreast|85|Fig, almond and sweet sherry
+greenspot|Green Spot|Green Spot|Midleton|ir|80||1|40|22|||Green Spot|70|Green apple, honey and clove
+yellowspot|Yellow Spot 12|Yellow Spot|Midleton|ir|92|12|2|56|26|||Yellow Spot|100|Honey, fig and milk chocolate
+redspot|Red Spot 15|Red Spot|Midleton|ir|92|15|2|66|24|||Red Spot|160|Raspberry, hazelnut and sherry
+bluespot|Blue Spot 7|Blue Spot|Midleton|ir|v117|7|3|62|46|||Blue Spot||Tropical fruit, nuts and heat
+midleton|Midleton Very Rare|Midleton Very Rare|Midleton|ir|80||2|60|16|mvr middleton||Midleton|230|Honey, vanilla and ripe pear
+powersjl|Powers John’s Lane 12|Powers John’s Lane|Midleton|ir|92|12|2|60|36|johns||Powers|75|Dark chocolate, leather and honey
+powers|Powers Gold|Powers|Midleton|ir|86.4||1|30|36|||Powers|35|Honey, cinnamon and nuts
+bush|Bushmills Original|Bushmills|Bushmills|ir|80||1|20|30|||Bushmills|25|Light fruit, vanilla and grain
+blackbush|Black Bush|Black Bush|Bushmills|ir|80||1|40|20|||Bushmills|35|Sherry, raisin and honey
+bush10|Bushmills 10|Bushmills 10|Bushmills|ir|80|10|1|36|16|||Bushmills|45|Honey, ripe fruit and milk chocolate
+bush12|Bushmills 12|Bushmills 12|Bushmills|ir|80|12|1|44|16|||Bushmills|60|Dried fruit, nuts and sweet wine
+bush16|Bushmills 16|Bushmills 16|Bushmills|ir|80|16|2|56|12|||Bushmills|120|Port, honey and almond
+bush21|Bushmills 21|Bushmills 21|Bushmills|ir|80|21|3|68|7|madeira||Bushmills||Dried fruit, toffee and mint
+bush25|Bushmills 25|Bushmills 25|Bushmills|ir|92|25|3|76|14|||Bushmills||Port, plum and old oak
+bush30|Bushmills 30|Bushmills 30|Bushmills|ir|92|30|3|82|16|||Bushmills||Dark sherry, raisin and old oak
+teeling|Teeling Small Batch|Teeling|Teeling|ir|92||1|38|28|||Teeling|35|Vanilla, rum and light spice
+tully|Tullamore D.E.W.|Tullamore D.E.W.|Tullamore|ir|80||1|20|26|dew||Tullamore D.E.W.|30|Light apple, vanilla and lemon
+tully14|Tullamore D.E.W. 14|Tullamore 14|Tullamore|ir|82.6|14|2|46|18|dew||Tullamore D.E.W.|80|Baked apple, pineapple and oak
+tully18|Tullamore D.E.W. 18|Tullamore 18|Tullamore|ir|82.6|18|2|56|18|dew||Tullamore D.E.W.|130|Tropical fruit, raisin and oak
+knap12|Knappogue Castle 12|Knappogue 12|Knappogue|ir||12|1|40|14|||Knappogue Castle|50|Honey, vanilla and malt
+knap16|Knappogue Castle 16|Knappogue 16|Knappogue|ir||16|2|56|18|sherry||Knappogue Castle|110|Sherry, dried fruit and nuts
+writers|Writers’ Tears|Writers’ Tears|Writers’ Tears|ir|80||1|38|22|writers||Writers’ Tears|40|Apple, honey and toffee
+connemara|Connemara Peated|Connemara|Connemara|pk|80||1|34|66|irish||Connemara|50|Honey, barley and peat smoke
+tyrc16|Tyrconnell 16|Tyrconnell 16|Tyrconnell|ir|92|16|2|56|18|||Tyrconnell|100|Orange, honey and raisin
+proper|Proper No. Twelve|Proper No. Twelve|Proper|ir|80||1|14|36|mcgregor 12||Proper No. Twelve|30|Light vanilla and grain
+slane|Slane|Slane|Slane|ir|80||1|28|24|||Slane|30|Butterscotch, vanilla and spice
+oban|Oban 14|Oban|Oban|pk|86|14|1|50|64|||Oban|80|Orange, honey and sea smoke
+obande|Oban Distillers Edition|Oban Distillers|Oban|pk|86||2|56|54|||Oban|105|Dried fruit, malt and smoke
+mac12|Macallan 12|Macallan 12|Macallan|sc|86|12|1|32|50|mccallan sherry oak||Macallan|100|Raisin, ginger and sherry oak
+mac12dc|Macallan 12 Double Cask|Macallan Double Cask|Macallan|sc|86|12|1|36|38|mccallan||Macallan|80|Honey, citrus and ginger
+mac15|Macallan 15 Double Cask|Macallan 15|Macallan|sc|86|15|2|48|36|mccallan||Macallan|175|Dried fruit, toffee and oak
+mac18|Macallan 18 Sherry Oak|Macallan 18|Macallan|sc|86|18|3|74|34|mccallan||Macallan||Dried fruit, clove and orange
+glenlivet12|Glenlivet 12|Glenlivet 12|Glenlivet|sc|80|12|1|28|24|||Glenlivet|50|Pineapple, vanilla and light oak
+glenlivet15|Glenlivet 15|Glenlivet 15|Glenlivet|sc|80|15|1|42|26|french oak||Glenlivet|90|Almond, butter and gentle spice
+glenlivet18|Glenlivet 18|Glenlivet 18|Glenlivet|sc||18|2|56|26|||Glenlivet|160|Ripe orange, raisin and oak
+gfid12|Glenfiddich 12|Glenfiddich 12|Glenfiddich|sc|80|12|1|28|26|||Glenfiddich|55|Pear, honey and light oak
+gfid14|Glenfiddich 14 Bourbon Barrel|Glenfiddich 14|Glenfiddich|sc|86|14|1|36|26|||Glenfiddich|65|Vanilla, toffee and toasted oak
+gfid15|Glenfiddich 15 Solera|Glenfiddich 15|Glenfiddich|sc|80|15|1|44|24|||Glenfiddich|90|Honey, raisin and marzipan
+gfid18|Glenfiddich 18|Glenfiddich 18|Glenfiddich|sc|80|18|2|54|26|||Glenfiddich|180|Baked apple, cinnamon and oak
+gfid21|Glenfiddich 21 Gran Reserva|Glenfiddich 21|Glenfiddich|sc|80|21|2|62|18|rum||Glenfiddich|220|Toffee, banana and rum
+gdron12|GlenDronach 12|GlenDronach 12|GlenDronach|sc|86|12|1|54|34|sherry||GlenDronach|75|Raisin, nuts and creamy sherry
+gdron15|GlenDronach 15|GlenDronach 15|GlenDronach|sc|92|15|2|68|34|revival sherry||GlenDronach|110|Cherry, dark chocolate and sherry
+gdron18|GlenDronach 18|GlenDronach 18|GlenDronach|sc|92|18|2|76|32|allardice sherry||GlenDronach|210|Fruitcake, allspice and sherry
+gdron21|GlenDronach 21|GlenDronach 21|GlenDronach|sc|96|21|3|82|32|parliament sherry||GlenDronach||Dark fruit, chocolate and tobacco
+gfar12|Glenfarclas 12|Glenfarclas 12|Glenfarclas|sc|86|12|1|46|36|sherry||Glenfarclas|70|Sherry, nuts and light spice
+gfar17|Glenfarclas 17|Glenfarclas 17|Glenfarclas|sc|86|17|2|62|32|sherry||Glenfarclas|130|Butterscotch, sherry and oak
+gfar25|Glenfarclas 25|Glenfarclas 25|Glenfarclas|sc|86|25|2|72|30|sherry||Glenfarclas|260|Marmalade, nuts and old sherry
+gfar105|Glenfarclas 105|Glenfarclas 105|Glenfarclas|sc|120||2|64|64|sherry||Glenfarclas|100|Sherry, spice and big heat
+aber12|Aberlour 12|Aberlour 12|Aberlour|sc||12|1|44|32|sherry||Aberlour|60|Baked apple, raisin and chocolate
+abunadh|Aberlour A’bunadh|A’bunadh|Aberlour|sc|v121||2|78|58|abunadh sherry||Aberlour|120|Black cherry, orange and big heat
+balv12|Balvenie 12 DoubleWood|Balvenie 12|Balvenie|sc|86|12|1|42|26|double wood||Balvenie|70|Honey, nuts and vanilla
+balv14|Balvenie 14 Caribbean Cask|Balvenie 14|Balvenie|sc|86|14|1|44|22|rum||Balvenie|95|Toffee, vanilla and tropical fruit
+balv21|Balvenie 21 PortWood|Balvenie 21|Balvenie|sc|86|21|3|70|20|port wood||Balvenie||Port, honey and soft nuts
+dalm12|Dalmore 12|Dalmore 12|Dalmore|sc|80|12|1|44|28|||Dalmore|80|Orange, chocolate and coffee
+dalm15|Dalmore 15|Dalmore 15|Dalmore|sc|80|15|2|56|26|||Dalmore|150|Marmalade, sherry and ginger
+dalm18|Dalmore 18|Dalmore 18|Dalmore|sc|86|18|3|66|26|||Dalmore||Dark chocolate, orange and oak
+gmor|Glenmorangie Original|Glenmorangie|Glenmorangie|sc||12|1|30|22|10||Glenmorangie|45|Vanilla, orange and honey
+gmorlas|Glenmorangie Lasanta|Glenmorangie Lasanta|Glenmorangie|sc|86|12|1|44|26|sherry||Glenmorangie|65|Raisin, honeycomb and orange
+gmorqr|Glenmorangie Quinta Ruban|Quinta Ruban|Glenmorangie|sc|92|14|1|50|28|port||Glenmorangie|60|Mint chocolate, orange and port
+gmorsig|Glenmorangie Signet|Signet|Glenmorangie|sc|92||2|68|26|||Glenmorangie|260|Espresso, dark chocolate and orange
+gmor18|Glenmorangie 18|Glenmorangie 18|Glenmorangie|sc|86|18|2|56|20|||Glenmorangie|150|Honey, fig and vanilla
+hp12|Highland Park 12|Highland Park 12|Highland Park|pk|86|12|1|44|56|||Highland Park|50|Heather honey, orange and smoke
+hp18|Highland Park 18|Highland Park 18|Highland Park|pk|86|18|2|64|50|||Highland Park|175|Honey, cherry and gentle smoke
+spring10|Springbank 10|Springbank 10|Springbank|pk|92|10|3|54|64|campbeltown||Springbank||Brine, pear and peat
+spring15|Springbank 15|Springbank 15|Springbank|pk|92|15|3|66|58|campbeltown||Springbank||Dark chocolate, leather and smoke
+talisker|Talisker 10|Talisker 10|Talisker|pk|91.6|10|1|44|78|||Talisker|80|Sea salt, pepper and smoke
+lag16|Lagavulin 16|Lagavulin 16|Lagavulin|pk|86|16|1|66|88|islay||Lagavulin|90|Rich peat smoke, fig and sea salt
+lag8|Lagavulin 8|Lagavulin 8|Lagavulin|pk|96|8|1|48|86|islay||Lagavulin|70|Sharp peat smoke and lemon
+laph10|Laphroaig 10|Laphroaig 10|Laphroaig|pk|86|10|1|48|94|islay||Laphroaig|60|Medicinal smoke, seaweed and salt
+laphqc|Laphroaig Quarter Cask|Laphroaig Quarter|Laphroaig|pk|96||1|52|92|islay||Laphroaig|65|Smoke, coconut and banana
+ardbeg|Ardbeg 10|Ardbeg 10|Ardbeg|pk|92|10|1|50|94|islay||Ardbeg|65|Heavy smoke, lemon and espresso
+uigeadail|Ardbeg Uigeadail|Uigeadail|Ardbeg|pk|108.4||2|68|90|islay||Ardbeg|80|Heavy smoke, raisin and coffee
+corry|Ardbeg Corryvreckan|Corryvreckan|Ardbeg|pk|114.2||2|64|94|islay||Ardbeg|130|Heavy smoke, pepper and dark fruit
+bow12|Bowmore 12|Bowmore 12|Bowmore|pk|80|12|1|40|72|islay||Bowmore|70|Lemon, honey and peat smoke
+bow15|Bowmore 15|Bowmore 15|Bowmore|pk|86|15|2|54|66|islay||Bowmore|100|Raisin, dark chocolate and smoke
+caolila|Caol Ila 12|Caol Ila 12|Caol Ila|pk|86|12|1|40|80|islay||Caol Ila|75|Sea salt, citrus and smoke
+laddie|Bruichladdich Classic Laddie|Classic Laddie|Bruichladdich|sc|100||1|36|38|islay||Bruichladdich|50|Barley sugar, citrus and sea air
+portch|Port Charlotte 10|Port Charlotte|Bruichladdich|pk|100|10|1|48|84|islay||Port Charlotte|60|Smoke, vanilla fudge and salt
+bunna12|Bunnahabhain 12|Bunnahabhain 12|Bunnahabhain|sc|92.6|12|1|50|34|islay||Bunnahabhain|85|Sherry, nuts and sea salt
+bunna18|Bunnahabhain 18|Bunnahabhain 18|Bunnahabhain|sc|92.6|18|2|70|30|islay||Bunnahabhain|200|Toffee, sherry and salted nuts
+kilchoman|Kilchoman Machir Bay|Machir Bay|Kilchoman|pk|92||1|42|84|islay||Kilchoman|65|Citrus, vanilla and peat smoke
+jwred|Johnnie Walker Red|Johnnie Red|Johnnie Walker|pk|80||1|14|60|jw label jw||Johnnie Walker|30|Thin grain, pepper and smoke
+jwblack|Johnnie Walker Black|Johnnie Black|Johnnie Walker|pk|80|12|1|32|50|jw label jw||Johnnie Walker|40|Dried fruit, vanilla and smoke
+jwdouble|Johnnie Walker Double Black|Johnnie Double Black|Johnnie Walker|pk|80||1|34|62|jw||Johnnie Walker|50|Heavy smoke, raisin and spice
+jwgreen|Johnnie Walker Green|Johnnie Green|Johnnie Walker|pk|86|15|1|46|44|jw label jw||Johnnie Walker|70|Fresh fruit, oak and light smoke
+jwgold|Johnnie Walker Gold|Johnnie Gold|Johnnie Walker|sc|80||1|34|28|jw label jw||Johnnie Walker|75|Honey, nectarine and cream
+jw18|Johnnie Walker 18|Johnnie 18|Johnnie Walker|sc|80|18|1|46|30|jw||Johnnie Walker|90|Almond, citrus and honey
+jwblue|Johnnie Walker Blue|Johnnie Blue|Johnnie Walker|sc|80||2|60|30|jw label jw||Johnnie Walker|210|Honey, dried fruit and faint smoke
+monkey|Monkey Shoulder|Monkey Shoulder|Monkey Shoulder|sc|86||1|28|26|||Monkey Shoulder|35|Vanilla, orange and light spice
+chivas12|Chivas Regal 12|Chivas 12|Chivas|sc|80|12|1|24|28|||Chivas Regal|35|Honey, apple and vanilla
+chivas18|Chivas Regal 18|Chivas 18|Chivas|sc|80|18|1|46|24|||Chivas Regal|90|Dark chocolate, dried fruit and toffee
+dewars|Dewar’s White Label|Dewar’s|Dewar’s|sc|80||1|14|38|dewars||Dewar’s|25|Light honey and lemon
+grouse|Famous Grouse|Famous Grouse|Famous Grouse|sc|80||1|18|38|||Famous Grouse|25|Light malt, citrus and oak
+hedonism|Compass Box Hedonism|Hedonism|Compass Box|sc|92||2|41|8|grain||Compass Box|105|Vanilla, toffee and coconut
+spicetree|Compass Box Spice Tree|Spice Tree|Compass Box|sc|92||2|44|40|||Compass Box|75|Clove, ginger and vanilla
+craig13|Craigellachie 13|Craigellachie 13|Craigellachie|sc|92|13|1|42|46|||Craigellachie|60|Toffee apple, caramel and a savory edge
+mortlach16|Mortlach 16|Mortlach 16|Mortlach|sc|86.8|16|2|62|36|||Mortlach|110|Plum, roast nuts and savory spice
+clynelish|Clynelish 14|Clynelish 14|Clynelish|sc|92|14|2|44|34|||Clynelish|70|Honey, orange and waxy malt
+arran10|Arran 10|Arran 10|Arran|sc|92|10|1|36|30|||Arran|65|Citrus, vanilla and cinnamon
+dalwhinnie|Dalwhinnie 15|Dalwhinnie 15|Dalwhinnie|sc|86|15|1|38|30|||Dalwhinnie|85|Heather honey, vanilla and malt
+cragg|Cragganmore 12|Cragganmore 12|Cragganmore|sc|80|12|1|38|38|||Cragganmore|75|Heather, malt and light smoke
+auch12|Auchentoshan 12|Auchentoshan 12|Auchentoshan|sc|80|12|1|30|22|||Auchentoshan|60|Citrus, almond and caramel
+auch3|Auchentoshan Three Wood|Three Wood|Auchentoshan|sc|86||1|46|30|||Auchentoshan|50|Brown sugar, plum and butterscotch
+pult12|Old Pulteney 12|Old Pulteney 12|Old Pulteney|sc||12|1|34|40|||Old Pulteney|40|Honey, sea salt and light spice
+yama12|Yamazaki 12|Yamazaki 12|Suntory|jp|86|12|3|52|26|||Yamazaki||Peach, cinnamon and coconut
+yama18|Yamazaki 18|Yamazaki 18|Suntory|jp|86|18|3|82|30|||Yamazaki||Raisin, dark chocolate and oak
+haku12|Hakushu 12|Hakushu 12|Suntory|jp|86|12|3|36|42|||Hakushu||Green apple, mint and light smoke
+hibiki|Hibiki Harmony|Hibiki Harmony|Suntory|jp|86||2|42|16|||Hibiki|100|Honey, orange peel and white chocolate
+hibiki17|Hibiki 17|Hibiki 17|Suntory|jp|86|17|3|66|16|||Hibiki||Toffee, cherry and vanilla
+hibiki21|Hibiki 21|Hibiki 21|Suntory|jp|86|21|3|82|16|||Hibiki||Dried fruit, honeycomb and old oak
+toki|Suntory Toki|Toki|Suntory|jp|86||1|22|26|||Suntory|40|Grapefruit, vanilla and light spice
+nikkafb|Nikka From the Barrel|Nikka From the Barrel|Nikka|jp|102.8||2|58|40|||Nikka|75|Winter spice, toffee and orange
+nikkacg|Nikka Coffey Grain|Nikka Coffey Grain|Nikka|jp|90||2|40|16|corn||Nikka|70|Vanilla, coconut and sweet corn
+nikkacm|Nikka Coffey Malt|Nikka Coffey Malt|Nikka|jp|90||2|46|22|||Nikka|70|Toasted malt, lemon and coffee
+yoichi|Nikka Yoichi|Yoichi|Nikka|pk|90||2|48|62|japanese||Nikka|85|Apple, sea salt and peat smoke
+miyagikyo|Nikka Miyagikyo|Miyagikyo|Nikka|jp|90||2|44|26|||Nikka|85|Red apple, vanilla and sherry
+ichiro|Ichiro’s Malt and Grain|Ichiro’s Malt|Chichibu|jp|93||2|44|28|ichiros||Ichiro’s Malt|95|Lemon, honey and white pepper
+hakata|Hakata 16 Sherry Cask|Hakata 16|Hakata|jp|84|16|2|74|31|barley koji||Hakata|145|Chocolate, black cherry and cream
+hakata12|Hakata 12 Sherry Cask|Hakata 12|Hakata|jp|84|12|2|62|32|barley koji||Hakata|110|Dried fruit, barley and sherry
+iwai|Mars Iwai|Mars Iwai|Mars|jp|80||1|24|28|||Mars|35|Vanilla, pear and light corn
+kavclassic|Kavalan Classic|Kavalan|Kavalan|wo|||1|42|28|taiwan single malt||Kavalan|80|Mango, vanilla and coconut
+kavsherry|Kavalan Solist Sherry|Kavalan Solist Sherry|Kavalan|wo|v115||2|82|54|taiwan||Kavalan|200|Dried fruit, coffee and big heat
+amrut|Amrut Fusion|Amrut Fusion|Amrut|pk|100||1|52|62|india||Amrut|75|Barley, chocolate and smoke
+starward|Starward Nova|Starward Nova|Starward|wo|82||1|42|26|australia red wine||Starward|55|Red berries, vanilla and spice
+crown|Crown Royal|Crown Royal|Crown Royal|wo|80||1|22|22|canadian||Crown Royal|30|Light vanilla, maple and apple
+lot40|Lot No. 40 Rye|Lot No. 40|Lot 40|ry|86||1|40|58|canadian||Lot No. 40|60|Floral rye, clove and dark fruit
+encantada|L’Encantada XO Armagnac|L’Encantada XO|L’Encantada|br|v93||2|90|25|lencantada brandy||L’Encantada|120|Prune, vanilla and baking spice
+hennvsop|Hennessy V.S.O.P.|Hennessy V.S.O.P.|Hennessy|br|80||1|40|30|cognac||Hennessy|60|Cognac with vanilla, honey and clove
+hennxo|Hennessy X.O.|Hennessy X.O.|Hennessy|br|80||2|66|24|cognac||Hennessy|195|Cognac with candied fruit, chocolate and pepper
+remyxo|Rémy Martin XO|Rémy Martin XO|Rémy Martin|br|80||2|66|18|cognac remy||Rémy Martin|200|Cognac with plum, fig and cinnamon
+foursquare|Foursquare Epilogue|Foursquare|Foursquare|rm|114|19|2|93|37|barbados rum||Foursquare|175|Dark toffee and old oak
+zacapa|Ron Zacapa 23|Zacapa 23|Zacapa|rm|80||1|46|10|rum||Ron Zacapa|50|Honey, raisin and caramel
+eldorado15|El Dorado 15|El Dorado 15|El Dorado|rm|86|15|1|62|18|rum||El Dorado|70|Dark coffee, candied orange and toffee
+appleton21|Appleton Estate 21|Appleton 21|Appleton|rm|86|21|2|72|24|rum||Appleton Estate|160|Orange, cocoa and nutty oak`;
+const PICKS=`old-forester-1924|Old Forester 1924||Old Forester|lb|100|10|2|64|34||bf|Old Forester|115|Cherry, cocoa and creamy oak
+old-forester-statesman|Old Forester Statesman||Old Forester|lb|95||1|50|38||bf|Old Forester|55|Leather, caramel and warm spice
+elijah-craig-15-year-single-barrel|Elijah Craig 15 Year Single Barrel||Heaven Hill|lb|108|15|3|78|44||hh|Elijah Craig||Dark caramel, nuts and old oak
+bib-tucker-6-year|Bib & Tucker 6 Year||Bib & Tucker|lb|92|6|1|48|30|||Bib & Tucker|50|Vanilla, caramel and light spice
+bib-tucker-10-year|Bib & Tucker 10 Year||Bib & Tucker|lb|92|10|2|62|28|||Bib & Tucker|90|Butterscotch, vanilla and raisin
+angels-envy-triple-oak|Angel’s Envy Triple Oak||Angel’s Envy|lb|92||2|56|26|||Angel’s Envy|70|Toasted oak, cocoa and dried fruit
+basil-hayden-toast|Basil Hayden Toast||Jim Beam|hb|80||1|38|22||ogd|Basil Hayden|50|Toasted oak, caramel and vanilla
+penelope-toasted-series|Penelope Toasted Series||Penelope|hb|100||2|54|34|||Penelope|60|Toasted sugar, vanilla and spice
+penelope-rio|Penelope Rio||Penelope|hb|98||2|60|24|||Penelope|80|Honey, cinnamon toast and tropical wood
+jeffersons-reserve-pritchard-hill-cabernet-cask|Jefferson’s Reserve Pritchard Hill Cabernet Cask||Jefferson’s|lb|90.2||2|52|30|||Jefferson’s|50|Black cherry, chocolate and red wine
+woodford-reserve-double-double-oaked|Woodford Reserve Double Double Oaked||Woodford Reserve|lb|90.4||3|74|24||bf|Woodford Reserve||Burnt marshmallow, dark caramel and honey
+old-elk-blended-straight-bourbon|Old Elk Blended Straight Bourbon||Old Elk|lb|88||1|40|20|||Old Elk|40|Sweet malt, honey and cherry
+joseph-magnus-triple-cask-finished-bourbon|Joseph Magnus Triple Cask Finished Bourbon||Joseph Magnus|lb|100||2|72|34|||Joseph Magnus|100|Sherry, dark fruit and cognac
+joseph-magnus-cigar-blend|Joseph Magnus Cigar Blend||Joseph Magnus|lb|v115||2|86|44|||Joseph Magnus|200|Armagnac, toffee and tobacco
+bardstown-discovery-series|Bardstown Discovery Series||Bardstown Bourbon Co.|lb|||2|80|50|||Bardstown|140|Dark cherry, leather and oak
+bardstown-chateau-de-laubade-armagnac-finish|Bardstown Château de Laubade Armagnac Finish||Bardstown Bourbon Co.|lb|100||3|76|30|||Bardstown||Baked fruit, caramel and Armagnac
+yellowstone-select|Yellowstone Select||Limestone Branch|lb|93||1|44|36|||Yellowstone|35|Cherry, caramel and soft leather
+john-j-bowman-single-barrel|John J. Bowman Single Barrel||A. Smith Bowman|lb|100|10|2|58|34|||Bowman|60|Toffee, almond and dried fig
+isaac-bowman-port-barrel-finished|Isaac Bowman Port Barrel Finished||A. Smith Bowman|lb|92||2|54|22|||Bowman|45|Plum, cherry and sweet port
+widow-jane-lucky-thirteen|Widow Jane Lucky Thirteen||Widow Jane|hb|93|13|2|66|34|||Widow Jane|100|Maple, cherry and dry oak
+blade-and-bow-22-year|Blade and Bow 22 Year||Stitzel-Weller|lb|92|22|3|82|26|||Blade and Bow||Toffee, dried fruit and old oak
+redwood-empire-pipe-dream-bourbon|Redwood Empire Pipe Dream Bourbon||Redwood Empire|hb|90||1|42|30|||Redwood Empire|40|Cherry, caramel and vanilla
+heavens-door-decade-series-10-year-bourbon|Heaven’s Door Decade Series 10 Year Bourbon||Heaven’s Door|lb|100|10|2|60|34|||Heaven’s Door|100|Caramel, dried cherry and oak
+chattanooga-91|Chattanooga 91||Chattanooga Whiskey|lb|91||2|44|26|||Chattanooga|35|Toasted malt, cherry and honey
+calumet-farm-16-year|Calumet Farm 16 Year||Calumet Farm|lb|106|16|2|76|38|||Calumet Farm|160|Butterscotch, cherry and old oak
+belle-meade-honey-cask-finish|Belle Meade Honey Cask Finish||Nelson’s Green Brier|hb|v107||3|66|28|||Belle Meade||Honeycomb, caramel and spice
+makers-mark-101|Maker’s Mark 101||Maker’s Mark|wb|101||1|42|30||mm|Maker’s Mark|40|Caramel, vanilla and warm wheat
+makers-mark-private-selection|Maker’s Mark Private Selection||Maker’s Mark|wb|v110||2|60|36||mm|Maker’s Mark|70|Toasted caramel, cherry and oak
+makers-mark-the-keepers-release-2025|Maker’s Mark The Keepers Release (2025)||Maker’s Mark|wb|||2|66|42||mm|Maker’s Mark|65|Dark caramel, chocolate and spice
+bardstown-origin-bottled-in-bond|Bardstown Origin Bottled in Bond||Bardstown Bourbon Co.|wb|100|6|1|50|26|wheated||Bardstown|50|Cherry, vanilla and soft caramel
+bardstown-origin-high-wheat|Bardstown Origin High Wheat||Bardstown Bourbon Co.|wb|106|6|2|56|34|||Bardstown|50|Honey, toasted bread and caramel
+green-river-wheated|Green River Wheated||Green River|wb|90||1|40|18|||Green River|35|Honey, baked bread and caramel
+penelope-wheated|Penelope Wheated||Penelope|wb|95||1|42|20|||Penelope|35|Caramel, vanilla and soft fruit
+ben-holladay-soft-red-wheat-bottled-in-bond|Ben Holladay Soft Red Wheat Bottled in Bond||Holladay|wb|100|6|2|56|26|||Ben Holladay|55|Caramel, cherry and soft spice
+rebel-100|Rebel 100||Lux Row|wb|100||1|36|36||hhw|Rebel|25|Caramel, butter and pepper
+rebel-single-barrel-10-year|Rebel Single Barrel 10 Year||Lux Row|wb|100|10|2|68|34||hhw|Rebel|100|Dark caramel, raisin and oak
+old-elk-wheated-bourbon|Old Elk Wheated Bourbon||Old Elk|wb|92||2|56|16|||Old Elk|85|Honey, candied apple and light oak
+wyoming-whiskey-small-batch|Wyoming Whiskey Small Batch||Wyoming Whiskey|wb|88||2|42|22|||Wyoming Whiskey|40|Vanilla, caramel and baked bread
+garrison-brothers-honey-dew|Garrison Brothers Honey Dew||Garrison Brothers|wb|80||2|60|12|||Garrison Brothers|90|Honey, butterscotch and toasted oak
+garrison-brothers-balmorhea|Garrison Brothers Balmorhea||Garrison Brothers|wb|115||2|88|42|||Garrison Brothers|180|Chocolate, toffee and fudge
+wilderness-trail-6-year-wheated|Wilderness Trail 6 Year Wheated||Wilderness Trail|wb|110|6|2|60|38|||Wilderness Trail|75|Caramel, cinnamon and baked apple
+wilderness-trail-8-year-wheated|Wilderness Trail 8 Year Wheated||Wilderness Trail|wb|100|8|3|68|28|||Wilderness Trail||Butterscotch, cherry and soft oak
+redemption-wheated-bourbon|Redemption Wheated Bourbon||Redemption|wb|96||2|44|24|||Redemption|45|Vanilla, orange and soft wheat
+daniel-weller-emmer-wheat|Daniel Weller Emmer Wheat||Buffalo Trace|wb|94||3|64|16||btw|Weller||Honey, toasted bread and vanilla
+smooth-ambler-big-level-wheated|Smooth Ambler Big Level Wheated||Smooth Ambler|wb|100||2|46|30|||Smooth Ambler|55|Toffee, baking spice and wheat bread
+horse-soldier-small-batch|Horse Soldier Small Batch||Horse Soldier|wb|95||2|48|26|||Horse Soldier|60|Toffee, vanilla and light leather
+castle-key-small-batch-wheated|Castle & Key Small Batch Wheated||Castle & Key|wb|v100||2|42|28|||Castle & Key|45|Honey, citrus and soft bread
+basil-hayden-dark-rye|Basil Hayden Dark Rye||Jim Beam|ry|80||1|48|24|||Basil Hayden|50|Dried fruit, port and soft spice
+woodford-reserve-double-oaked-rye|Woodford Reserve Double Oaked Rye||Woodford Reserve|ry|90.4||2|58|36|||Woodford Reserve|60|Dark caramel, toasted oak and clove
+elijah-craig-toasted-barrel-rye|Elijah Craig Toasted Barrel Rye||Heaven Hill|ry|94||1|52|38|||Elijah Craig|50|Toasted sugar, cocoa and clove
+penelope-tokaji|Penelope Tokaji||Penelope|ry|106||2|66|32|||Penelope|90|Apricot, honey and soft spice
+peerless-double-oak-rye|Peerless Double Oak Rye||Peerless|ry|v107||2|66|46|||Peerless|110|Toffee, vanilla and tobacco
+bardstown-origin-rye|Bardstown Origin Rye||Bardstown Bourbon Co.|ry|96|6|1|48|44|||Bardstown|50|Cherry, toasted wood and spice
+whistlepig-18-year-double-malt-rye|WhistlePig 18 Year Double Malt Rye||WhistlePig|ry|92|18|2|74|40|||WhistlePig|400|Toasted malt, chocolate and dried fruit
+templeton-6-year|Templeton 6 Year||Templeton|ry|92|6|1|40|42|||Templeton|40|Butterscotch, toffee and mild spice
+crown-royal-northern-harvest-rye|Crown Royal Northern Harvest Rye||Crown Royal|ry|90||1|38|34|||Crown Royal|35|Vanilla, apple and soft rye spice
+pendleton-1910-rye-12-year|Pendleton 1910 Rye 12 Year||Hood River|ry|80|12|1|48|24|||Pendleton|45|Caramel, cherry and soft spice
+sagamore-spirit-port-finish|Sagamore Spirit Port Finish||Sagamore Spirit|ry|101||2|56|40|||Sagamore Spirit|70|Plum, chocolate and baking spice
+george-dickel-barrel-select|George Dickel Barrel Select||George Dickel|tn|86||1|44|28||gd|George Dickel|50|Caramel, almond and vanilla
+george-dickel-17-year-reserve|George Dickel 17 Year Reserve||George Dickel|tn|92|17|3|76|24||gd|George Dickel||Baked cherry, vanilla and old oak
+heavens-door-revival|Heaven’s Door Revival||Heaven’s Door|tn|88||1|42|34|||Heaven’s Door|40|Vanilla, toasted oak and baking spice
+sweetens-cove-tennessee-bourbon|Sweetens Cove Tennessee Bourbon||Sweetens Cove|tn|||2|74|38|||Sweetens Cove|200|Butterscotch, vanilla and rich oak
+peg-leg-porker-15-year|Peg Leg Porker 15 Year||Peg Leg Porker|tn|90|15|3|64|38|||Peg Leg Porker||Maple, hickory and old oak
+star-hill-farm-wheat-whisky|Star Hill Farm Wheat Whisky||Maker’s Mark|am|v114||2|64|42|||Maker’s Mark|100|Honey, toasted bread and orchard fruit
+woodford-reserve-straight-wheat|Woodford Reserve Straight Wheat||Woodford Reserve|am|90.4||1|40|24|||Woodford Reserve|35|Orchard fruit, vanilla and soft spice
+old-elk-straight-wheat|Old Elk Straight Wheat||Old Elk|am|100||2|56|24|||Old Elk|100|Buttered toast, honey and apricot
+westward-pinot-noir-cask|Westward Pinot Noir Cask||Westward|am|90||2|58|30|||Westward|90|Red berries, malt and toffee
+westward-original|Westward Original||Westward|am|90||1|48|32|||Westward|60|Malt, coffee and stone fruit
+courage-conviction-sherry-cask|Courage & Conviction Sherry Cask||Virginia Distillery Co.|am|92||2|58|30|||Courage & Conviction|80|Raisin, toffee and dark fruit
+stranahans-sherry-cask|Stranahan’s Sherry Cask||Stranahan’s|am|94||2|60|34|||Stranahan’s|75|Fig, caramel and nuts
+balcones-lineage-single-malt|Balcones Lineage Single Malt||Balcones|am|94||1|46|30|||Balcones|45|Stone fruit, honey and toasted grain
+jack-daniels-american-single-malt-oloroso-finish|Jack Daniel’s American Single Malt Oloroso Finish||Jack Daniel’s|am|90||2|64|38|||Jack Daniel’s|100|Raisin, chocolate and malt
+green-spot-chateau-leoville-barton|Green Spot Château Léoville Barton||Irish Distillers|ir|92||2|52|24|||Green Spot|100|Red fruit, vanilla and spice
+green-spot-chateau-montelena|Green Spot Château Montelena||Irish Distillers|ir|92||2|54|24|||Green Spot|100|Strawberry, honey and creamy malt
+midleton-barry-crockett-legacy|Midleton Barry Crockett Legacy||Irish Distillers|ir|92||2|68|16|||Midleton|300|Honey, vanilla and ripe pear
+midleton-very-rare-dair-ghaelach-kylebeg-wood|Midleton Very Rare Dair Ghaelach Kylebeg Wood||Irish Distillers|ir|v112||3|76|36|||Midleton||Vanilla, chocolate and Irish oak
+powers-three-swallow|Powers Three Swallow||Irish Distillers|ir|86.4||1|46|28|||Powers|50|Orchard fruit, toffee and spice
+method-and-madness-single-grain|Method and Madness Single Grain||Irish Distillers|ir|92||2|44|22|||Method and Madness|60|Vanilla, grapefruit and toasted oak
+teeling-single-grain|Teeling Single Grain||Teeling|ir|92||1|48|20|||Teeling|50|Berries, vanilla and red wine
+teeling-single-malt|Teeling Single Malt||Teeling|ir|92||1|46|26|||Teeling|60|Melon, fig and lemon
+kilbeggan-single-grain|Kilbeggan Single Grain||Kilbeggan|ir|86||1|38|16|||Kilbeggan|35|Coconut, vanilla and sweet corn
+keepers-heart-irish-bourbon|Keeper’s Heart Irish + Bourbon||O’Shaughnessy|ir|92||2|44|28|||Keeper’s Heart|40|Caramel, vanilla and light spice
+keepers-heart-10-year|Keeper’s Heart 10 Year||O’Shaughnessy|ir|92|10|2|56|20|||Keeper’s Heart|65|Honey, dried fruit and sweet wine
+writers-tears-double-oak|Writers’ Tears Double Oak||Walsh|ir|92||1|50|20|||Writers’ Tears|65|Raisin, vanilla and toasted oak
+writers-tears-red-head|Writers’ Tears Red Head||Walsh|ir|92||2|50|24|||Writers’ Tears|60|Raisin, red fruit and nuts
+tullamore-dew-xo-caribbean-rum-cask|Tullamore D.E.W. XO Caribbean Rum Cask||Tullamore|ir|86||1|36|20|||Tullamore D.E.W.|35|Caramel, banana and brown sugar
+tullamore-dew-12-year-special-reserve|Tullamore D.E.W. 12 Year Special Reserve||Tullamore|ir|80|12|1|44|18|||Tullamore D.E.W.|50|Nuts, honey and light sherry
+the-irishman-12-year|The Irishman 12 Year||Walsh|ir|86|12|2|46|16|||The Irishman|75|Honey, vanilla and green apple
+egans-10-year|Egan’s 10 Year||Egan’s|ir|94|10|2|46|24|||Egan’s|55|Vanilla, dried fruit and oak
+egans-fortitude|Egan’s Fortitude||Egan’s|ir|92||2|56|22|||Egan’s|55|Raisin, sticky toffee and spice
+dunvilles-px-12-year|Dunville’s PX 12 Year||Echlinville|ir|92|12|2|64|20|||Dunville’s|90|Raisin, nutmeg and sweet sherry
+redbreast-pedro-ximenez-edition|Redbreast Pedro Ximénez Edition||Irish Distillers|ir|92||2|74|20||rbr|Redbreast|110|Fig, toffee and sweet sherry
+redbreast-iberian-series-tawny-port|Redbreast Iberian Series Tawny Port||Irish Distillers|ir|92||2|72|20||rbr|Redbreast|110|Port, red fruit and toffee
+redbreast-missouri-oak-edition|Redbreast Missouri Oak Edition||Irish Distillers|ir|101||2|68|28||rbr|Redbreast|200|Toasted vanilla, coconut and fruit
+bushmills-14-year-malaga-cask|Bushmills 14 Year Malaga Cask||Bushmills|ir||14|2|58|12||bush|Bushmills|90|Honey, dried fruit and sweet wine
+hinch-10-year-sherry-cask|Hinch 10 Year Sherry Cask||Hinch|ir|86|10|2|54|22|||Hinch|70|Raisin, toffee and nuts
+knappogue-castle-14-year-twin-wood|Knappogue Castle 14 Year Twin Wood||Knappogue Castle|ir|92|14|2|52|20|||Knappogue Castle|75|Malt, sherry and soft spice
+knappogue-castle-21-year|Knappogue Castle 21 Year||Knappogue Castle|ir|92|21|3|70|16|||Knappogue Castle||Honeycomb, tropical fruit and oak
+glendalough-double-barrel|Glendalough Double Barrel||Glendalough|ir|84||1|40|18|||Glendalough|35|Cherry, vanilla and raisin
+sexton-single-malt|Sexton Single Malt||The Sexton|ir|80||1|34|24|||Sexton|30|Raisin, honey and dark chocolate
+jameson-single-pot-still|Jameson Single Pot Still||Irish Distillers|ir|92||1|46|30||jam|Jameson|65|Cinnamon, vanilla and ripe fruit
+the-whistler-px-i-love-you|The Whistler P.X. I Love You||Boann|ir|92||2|58|20|||The Whistler|60|Raisin, dark chocolate and sweet sherry
+clonakilty-port-cask|Clonakilty Port Cask||Clonakilty|ir|87.2||2|42|24|||Clonakilty|40|Red berries, vanilla and port
+balvenie-16-year-french-oak|Balvenie 16 Year French Oak||Balvenie|sc|95.2|16|2|58|18|||Balvenie|185|Stewed apple, honey and ginger
+glenmorangie-nectar-16-year|Glenmorangie Nectar 16 Year||Glenmorangie|sc|92|16|1|58|20|||Glenmorangie|90|Honey, citrus and creamy vanilla
+glenmorangie-lasanta-15-year|Glenmorangie Lasanta 15 Year||Glenmorangie|sc|86|15|1|56|24|||Glenmorangie|70|Raisin, orange and milk chocolate
+glen-grant-12-year|Glen Grant 12 Year||Glen Grant|sc|86|12|2|38|18|||Glen Grant|55|Vanilla, almond and green apple
+glen-grant-18-year-rare-edition|Glen Grant 18 Year Rare Edition||Glen Grant|sc|86|18|2|58|16|||Glen Grant|170|Honey, ripe pear and vanilla
+glencadam-10-year|Glencadam 10 Year||Glencadam|sc|92|10|2|36|22|||Glencadam|50|Lemon, pineapple and gentle spice
+daftmill-summer-batch-release|Daftmill Summer Batch Release||Daftmill|sc|92||3|46|24|||Daftmill||Candied fruit, sherbet and sweet oak
+glenallachie-12-year|Glenallachie 12 Year||GlenAllachie|sc|92|12|2|60|28|||Glenallachie|75|Raisin, butterscotch and orange
+glenallachie-15-year|Glenallachie 15 Year||GlenAllachie|sc|92|15|2|74|28|||Glenallachie|115|Cherry, dark chocolate and honey
+glenallachie-18-year|Glenallachie 18 Year||GlenAllachie|sc|92|18|2|80|28|||Glenallachie|190|Fig, honey and old sherry
+tamdhu-12-year|Tamdhu 12 Year||Tamdhu|sc|86|12|1|54|24|||Tamdhu|70|Cinnamon, orange and sherry
+tamdhu-15-year|Tamdhu 15 Year||Tamdhu|sc|92|15|2|66|26|||Tamdhu|130|Raisin, apricot and creamy oak
+aberlour-16-year|Aberlour 16 Year||Aberlour|sc|86|16|1|60|24|||Aberlour|135|Raisin, plum and nutmeg
+glengoyne-18-year|Glengoyne 18 Year||Glengoyne|sc|86|18|2|68|22|||Glengoyne|160|Marzipan, melon and sherry
+glengoyne-21-year|Glengoyne 21 Year||Glengoyne|sc|86|21|2|76|24|||Glengoyne|250|Sherry, honey and cinnamon
+benriach-the-twelve|Benriach The Twelve||Benriach|sc|92|12|2|52|24|||Benriach|60|Baked orange, honey and cocoa
+benriach-the-sixteen|Benriach The Sixteen||Benriach|sc|86|16|2|60|20|||Benriach|120|Apple, honey and creamy oak
+deanston-virgin-oak|Deanston Virgin Oak||Deanston|sc|92.6||2|40|26|||Deanston|45|Vanilla, sweet oak and citrus
+deanston-18-year|Deanston 18 Year||Deanston|sc|92.6|18|2|64|20|||Deanston|160|Honeycomb, vanilla and gingerbread
+loch-lomond-single-grain|Loch Lomond Single Grain||Loch Lomond|sc|92||2|38|16|||Loch Lomond|40|Pineapple, vanilla and lemon cream
+dewars-15-year|Dewar’s 15 Year||Dewar’s|sc|80|15|1|42|18|||Dewar’s|50|Honey, coconut and toffee
+chivas-regal-13-year-extra-oloroso|Chivas Regal 13 Year Extra Oloroso||Chivas|sc|80|13|1|42|22|||Chivas Regal|45|Raisin, vanilla and cinnamon
+buchanans-18-year-special-reserve|Buchanan’s 18 Year Special Reserve||Buchanan’s|sc|80|18|1|50|24|||Buchanan’s|85|Orange, dark chocolate and leather
+royal-salute-21-year-signature-blend|Royal Salute 21 Year Signature Blend||Chivas|sc|80|21|2|64|24|||Royal Salute|180|Honeyed pear, nuts and light smoke
+dalmore-12-year-sherry-cask-select|Dalmore 12 Year Sherry Cask Select||Dalmore|sc|86|12|1|56|24|||Dalmore|90|Raisin, toffee and orange
+macallan-18-year-double-cask|Macallan 18 Year Double Cask||Macallan|sc|86|18|2|68|26|||Macallan|380|Honey, ginger and dried fruit
+the-singleton-glendullan-12-year|The Singleton Glendullan 12 Year||Dufftown|sc|80|12|1|38|16|||The Singleton|45|Hazelnut, dried fruit and coffee
+tomatin-12-year|Tomatin 12 Year||Tomatin|sc|86|12|1|40|20|||Tomatin|50|Buttery malt, apple and nuts
+tomatin-14-year-port-casks|Tomatin 14 Year Port Casks||Tomatin|sc|92|14|2|52|20|||Tomatin|80|Red berries, honey and toffee
+aberfeldy-12-year|Aberfeldy 12 Year||Aberfeldy|sc|80|12|1|42|16|||Aberfeldy|50|Honey, vanilla and pear
+aberfeldy-21-year|Aberfeldy 21 Year||Aberfeldy|sc|80|21|2|62|14|||Aberfeldy|220|Honey, toffee and tropical fruit
+nomad-outland-whisky|Nomad Outland Whisky||Gonzalez Byass|sc|82.6||2|50|18|||Nomad|45|Raisin, vanilla and sweet sherry
+naked-malt|Naked Malt||Famous Grouse|sc|80||1|44|24|||Famous Grouse|40|Sherry, stewed fruit and chocolate
+suntory-chita|Suntory Chita||Suntory|jp|86||2|38|12|||Suntory|70|Honey, mint and light vanilla
+fuji-single-grain|Fuji Single Grain||Kirin|jp|92||2|52|18|||Fuji|95|Maple, vanilla and orange
+fuji-single-blended|Fuji Single Blended||Kirin|jp|86||2|44|18|||Fuji|70|Orange, butterscotch and pear
+nikka-taketsuru-pure-malt|Nikka Taketsuru Pure Malt||Nikka|jp|86||1|50|28|||Nikka|80|Cherry, vanilla and light smoke
+nikka-days|Nikka Days||Nikka|jp|80||1|36|22|||Nikka|40|Apple, lemon and toffee
+kikori-rice-whiskey|Kikori Rice Whiskey||Kikori|jp|82||2|30|10|||Kikori|45|Light vanilla, citrus and soft rice
+ohishi-sherry-cask|Ohishi Sherry Cask||Ohishi|jp|||2|58|14|||Ohishi|85|Raisin, soft rice and sherry
+ohishi-brandy-cask|Ohishi Brandy Cask||Ohishi|jp|||2|52|12|||Ohishi|75|Apricot, caramel and soft rice
+kujira-ryukyu-10-year-white-oak|Kujira Ryukyu 10 Year White Oak||Masahiro|jp|86|10|2|52|18|||Kujira|100|Vanilla, coconut and toasted oak
+shibui-single-grain-virgin-white-oak-10-year|Shibui Single Grain Virgin White Oak 10 Year||Shibui|jp||10|2|54|18|||Shibui|100|Vanilla, honey and sweet oak
+shibui-single-grain-sherry-cask-15-year|Shibui Single Grain Sherry Cask 15 Year||Shibui|jp|86|15|2|66|18|||Shibui|150|Raisin, toffee and dark chocolate
+shibui-single-grain-sherry-cask-18-year|Shibui Single Grain Sherry Cask 18 Year||Shibui|jp|86|18|2|74|18|||Shibui|220|Fig, dark chocolate and sherry
+kaiyo-mizunara-oak|Kaiyo Mizunara Oak||Kaiyo|jp|86||2|44|20|||Kaiyo|60|Honey, coconut and sandalwood
+hatozaki-small-batch-pure-malt|Hatozaki Small Batch Pure Malt||Kaikyo|jp|92||2|42|24|||Hatozaki|60|Vanilla, stone fruit and light smoke
+tenjaku-blended|Tenjaku Blended||Tenjaku|jp|80||1|32|18|||Tenjaku|40|Citrus, vanilla and light oak
+mars-iwai-45|Mars Iwai 45||Mars|jp|90||1|38|26|||Mars|40|Caramel, toasted oak and corn
+hakata-18-year-sherry-cask|Hakata 18 Year Sherry Cask||Hikari Shuzo|jp|84|18|2|80|28||hak|Hakata|190|Dark chocolate, plum and sherry
+crown-royal-reserve-12-year|Crown Royal Reserve 12 Year||Crown Royal|ca|80|12|1|40|14|||Crown Royal|50|Dried fruit, vanilla and light oak
+crown-royal-black|Crown Royal Black||Crown Royal|ca|90||1|36|26|||Crown Royal|35|Maple, dark caramel and charred oak
+crown-royal-xo|Crown Royal XO||Crown Royal|ca|80||1|42|12|||Crown Royal|50|Vanilla, dried fruit and cognac
+crown-royal-xr|Crown Royal XR||Crown Royal|ca|80||3|58|12|||Crown Royal||Raisin, honey and soft cocoa
+crown-royal-18-year-extra-rare|Crown Royal 18 Year Extra Rare||Crown Royal|ca|80|18|2|56|12|||Crown Royal|140|Vanilla, toffee and soft oak
+crown-royal-single-malt|Crown Royal Single Malt||Crown Royal|ca|90||1|42|20|||Crown Royal|60|Pear, vanilla and malt
+caribou-crossing-single-barrel|Caribou Crossing Single Barrel||Sazerac|ca|80||2|46|12|||Caribou Crossing|50|Toffee, vanilla and cream
+canadian-club-classic-12-year|Canadian Club Classic 12 Year||Canadian Club|ca|80|12|1|34|20|||Canadian Club|25|Caramel, oak and dried fruit
+canadian-club-chronicles-45-year|Canadian Club Chronicles 45 Year||Canadian Club|ca|100|45|3|76|28|||Canadian Club||Maple, dried fruit and old oak
+pendleton-directors-reserve-20-year|Pendleton Directors’ Reserve 20 Year||Hood River|ca|80|20|2|60|12|||Pendleton|200|Vanilla, butterscotch and soft oak
+pendleton-midnight|Pendleton Midnight||Hood River|ca|90||1|38|24|||Pendleton|30|Vanilla, dried fruit and pepper
+gibsons-finest-12-year|Gibson’s Finest 12 Year||Gibson’s|ca|80|12|2|36|18|||Gibson’s Finest|30|Butterscotch, vanilla and honey
+wisers-18-year|Wiser’s 18 Year||J.P. Wiser’s|ca|80|18|3|52|18|||Wiser’s||Oak, baked apple and dried fruit
+pike-creek-10-year|Pike Creek 10 Year||J.P. Wiser’s|ca|84|10|2|42|20|||Pike Creek|40|Butterscotch, raisin and rum
+forty-creek-confederation-oak-reserve|Forty Creek Confederation Oak Reserve||Forty Creek|ca|80||2|52|20|||Forty Creek|75|Praline, vanilla and toasted oak
+forty-creek-copper-pot-reserve|Forty Creek Copper Pot Reserve||Forty Creek|ca|86||2|44|28|||Forty Creek|30|Dark fruit, honey and spice
+bearface-7-year-triple-oak|Bearface 7 Year Triple Oak||Mark Anthony|ca|85|7|2|46|22|||Bearface|35|Raisin, vanilla and red wine oak
+orphan-barrel-entrapment|Orphan Barrel Entrapment||Stitzel-Weller|ca|82|25|2|56|12|||Orphan Barrel|150|Butterscotch, banana and vanilla
+found-north-batch-010|Found North Batch 010||Found North|ca|||3|78|48|||Found North||Butterscotch, baked fruit and big heat
+kavalan-triple-sherry-cask|Kavalan Triple Sherry Cask||King Car|wo|80||2|68|18|||Kavalan|110|Fig, raisin and sweet sherry
+kavalan-ex-bourbon-oak|Kavalan ex-Bourbon Oak||King Car|wo|92||2|50|22|||Kavalan|90|Vanilla, coconut and caramel
+kavalan-distillery-select-no-1|Kavalan Distillery Select No. 1||King Car|wo|80||2|42|18|||Kavalan|60|Caramel, vanilla and tropical fruit
+kavalan-concertmaster-sherry-finish|Kavalan Concertmaster Sherry Finish||King Car|wo|80||2|52|20|||Kavalan|75|Raisin, nuts and honey
+kavalan-solist-vinho-barrique|Kavalan Solist Vinho Barrique||King Car|wo|v116||2|84|52|||Kavalan|190|Berries, dark chocolate and big heat
+paul-john-brilliance|Paul John Brilliance||John Distilleries|wo|92||2|42|24|||Paul John|60|Honey, cinnamon and cocoa
+indri-trini|Indri Trini||Piccadily|wo|92||2|54|28|||Indri|65|Raisin, caramelized pineapple and vanilla
+indri-dru|Indri Dru||Piccadily|wo|114.4||2|60|46|||Indri|80|Vanilla, tropical fruit and heat
+rampur-double-cask|Rampur Double Cask||Radico Khaitan|wo|90||2|54|26|||Rampur|85|Dried fruit, vanilla and sherry
+starward-two-fold|Starward Two-Fold||Starward|wo|80||1|40|18|||Starward|35|Vanilla, tropical fruit and red wine
+starward-solera|Starward Solera||Starward|wo|86||2|56|22|||Starward|80|Raisin, toffee and sweet sherry
+sullivans-cove-french-oak|Sullivans Cove French Oak||Sullivans Cove|wo|95||3|72|24|||Sullivans Cove||Toffee, dark chocolate and orange
+bains-cape-mountain|Bain’s Cape Mountain||James Sedgwick|wo|80||2|38|18|||Bain’s|35|Toffee, vanilla and banana
+abasolo-ancestral-corn|Abasolo Ancestral Corn||Abasolo|wo|86||2|30|22|||Abasolo|40|Toasted corn, honey and vanilla
+penderyn-madeira-finish|Penderyn Madeira Finish||Penderyn|wo|92||2|44|20|||Penderyn|75|Toffee, raisin and vanilla
+cotswolds-signature-single-malt|Cotswolds Signature Single Malt||Cotswolds|wo|92||2|50|26|||Cotswolds|70|Honey, red fruit and butterscotch
+the-lakes-the-whiskymakers-reserve-no-7|The Lakes The Whiskymaker’s Reserve No. 7||The Lakes|wo|104||2|72|38|||The Lakes|95|Fruitcake, dark chocolate and sherry
+brenne-estate-cask|Brenne Estate Cask||Brenne|wo|80||2|44|10|||Brenne|60|Crème brûlée, banana and vanilla
+remy-martin-1738-accord-royal|Rémy Martin 1738 Accord Royal||Rémy Martin|br|80||1|56|16|||Rémy Martin|60|Cognac with butterscotch, fig and toasted oak
+remy-martin-vsop|Rémy Martin V.S.O.P.||Rémy Martin|br|80||1|42|24|||Rémy Martin|50|Cognac with vanilla, apricot and licorice
+remy-martin-tercet|Rémy Martin Tercet||Rémy Martin|br|84||2|56|24|||Rémy Martin|100|Cognac with tropical fruit, honey and spice
+martell-blue-swift|Martell Blue Swift||Martell|br|80||1|48|18|||Martell|55|Cognac finished in bourbon barrels. Vanilla and candied plum
+martell-cordon-bleu|Martell Cordon Bleu||Martell|br|80||2|66|18|||Martell|200|Cognac with candied orange, almond and coffee
+courvoisier-xo|Courvoisier XO||Courvoisier|br|80||2|64|20|||Courvoisier|150|Cognac with fig, orange and crème brûlée
+dusse-vsop|D’Ussé V.S.O.P.||D’Ussé|br|80||1|44|26|||D’Ussé|50|Cognac with cinnamon, honey and almond
+pierre-ferrand-reserve-double-cask|Pierre Ferrand Réserve Double Cask||Ferrand|br|84.6||2|62|20|||Pierre Ferrand|80|Cognac with orange, walnut and sweet wine
+pierre-ferrand-selection-des-anges|Pierre Ferrand Sélection des Anges||Ferrand|br|83.6||2|76|20|||Pierre Ferrand|170|Cognac with raisin, honey and old oak
+hine-rare-vsop|Hine Rare V.S.O.P.||Hine|br|80||2|46|16|||Hine|60|Cognac with apricot, vanilla and flowers
+hine-antique-xo|Hine Antique XO||Hine|br|80||2|68|16|||Hine|210|Cognac with honey, leather and vanilla
+delamain-pale-dry-xo|Delamain Pale & Dry XO||Delamain|br|84||2|60|14|||Delamain|145|Cognac with vanilla, honey and dried flowers
+frapin-chateau-fontpinot-xo|Frapin Château Fontpinot XO||Frapin|br|82||2|68|18|||Frapin|165|Cognac with orange, walnut and old oak
+lencantada-single-cask-lous-pibous|L’Encantada Single Cask Lous Pibous||L’Encantada|br|||3|92|34||enc|L’Encantada||Armagnac with cherry, vanilla and dark oak
+chateau-de-laubade-xo|Château de Laubade XO||Laubade|br|80||2|68|20|||Château de Laubade|75|Armagnac with prune, cinnamon and toasted oak
+darroze-les-grands-assemblages-12-year|Darroze Les Grands Assemblages 12 Year||Darroze|br|86|12|2|68|22|||Darroze|90|Armagnac with prune, vanilla and toast
+darroze-les-grands-assemblages-20-year|Darroze Les Grands Assemblages 20 Year||Darroze|br|86|20|2|80|20|||Darroze|150|Armagnac with fig, cocoa and soft spice
+delord-napoleon|Delord Napoléon||Delord|br|80||2|52|24|||Delord|45|Armagnac with plum, vanilla and light spice
+delord-25-year|Delord 25 Year||Delord|br|80|25|2|78|18|||Delord|95|Armagnac with prune, caramel and old oak
+marie-duffau-napoleon|Marie Duffau Napoléon||Marie Duffau|br|80||2|56|22|||Marie Duffau|45|Armagnac with vanilla, prune and toffee
+tariquet-xo|Tariquet XO||Tariquet|br|80||2|64|18|||Tariquet|75|Armagnac with vanilla, fig and toast
+copper-kings-american-craft-brandy|Copper & Kings American Craft Brandy||Copper & Kings|br|90||2|46|34|||Copper & Kings|40|Vanilla, stone fruit and spice
+germain-robin-craft-method|Germain-Robin Craft Method||Germain-Robin|br|80||2|46|18|||Germain-Robin|50|American brandy with apricot, honey and spice
+ej-xo|E&J XO||E. & J. Gallo|br|80||1|40|14|||E&J|20|American brandy with toffee, vanilla and brown sugar
+lairds-12-year-rare-apple-brandy|Laird’s 12 Year Rare Apple Brandy||Laird’s|br|88|12|2|58|26|||Laird’s|80|Baked apple, caramel and oak
+boulard-xo-calvados|Boulard XO Calvados||Boulard|br|80||2|54|18|||Boulard|80|Apple brandy with butter, vanilla and spice
+torres-15|Torres 15||Torres|br|80||1|50|16|||Torres|40|Spanish brandy with vanilla, nutmeg and dried fruit
+torres-20|Torres 20||Torres|br|80||2|64|14|||Torres|65|Spanish brandy with fig, cinnamon and toasted oak
+cardenal-mendoza-solera-gran-reserva|Cardenal Mendoza Solera Gran Reserva||Sánchez Romate|br|80||2|72|12|||Cardenal Mendoza|50|Spanish brandy with raisin, prune and sweet sherry
+appleton-estate-12-year-rare-casks|Appleton Estate 12 Year Rare Casks||Appleton|rm|86|12|1|58|22|||Appleton Estate|45|Cocoa, orange and toasted oak
+appleton-estate-15-year-black-river-casks|Appleton Estate 15 Year Black River Casks||Appleton|rm|86|15|2|66|22|||Appleton Estate|80|Orange, coffee and molasses
+appleton-estate-8-year-reserve|Appleton Estate 8 Year Reserve||Appleton|rm|86|8|1|44|28|||Appleton Estate|40|Baking spice, orange and honey
+doorlys-12-year|Doorly’s 12 Year||Foursquare|rm|86|12|2|56|18|||Doorly’s|45|Vanilla, banana and toasted oak
+doorlys-14-year|Doorly’s 14 Year||Foursquare|rm|96|14|2|64|24|||Doorly’s|80|Caramel, coconut and oak
+the-real-mccoy-12-year|The Real McCoy 12 Year||Foursquare|rm|80|12|1|52|16|||The Real McCoy|50|Vanilla, almond and brown sugar
+foursquare-sovereignty|Foursquare Sovereignty||Foursquare|rm|124|14|2|86|44||foursq|Foursquare|130|Cherry, toffee and big oak
+mount-gay-xo|Mount Gay XO||Mount Gay|rm|86||1|58|20|||Mount Gay|60|Banana, toasted oak and dried fruit
+mount-gay-black-barrel|Mount Gay Black Barrel||Mount Gay|rm|86||1|46|26|||Mount Gay|40|Caramel, pepper and charred oak
+diplomatico-reserva-exclusiva|Diplomático Reserva Exclusiva||Diplomático|rm|80|12|1|60|8|||Diplomático|40|Toffee, orange peel and fudge
+ron-zacapa-xo|Ron Zacapa XO||Zacapa|rm|80||2|68|10|||Ron Zacapa|130|Dark chocolate, dried fruit and vanilla
+flor-de-cana-12-year|Flor de Caña 12 Year||Flor de Caña|rm|80|12|1|44|20|||Flor de Caña|40|Honey, roasted nuts and vanilla
+flor-de-cana-18-year|Flor de Caña 18 Year||Flor de Caña|rm|80|18|1|56|22|||Flor de Caña|60|Nuts, vanilla and dry oak
+flor-de-cana-25-year|Flor de Caña 25 Year||Flor de Caña|rm|80|25|2|68|22|||Flor de Caña|150|Dark fruit, cocoa and old oak
+santa-teresa-1796|Santa Teresa 1796||Santa Teresa|rm|80||1|56|20|||Santa Teresa|40|Dark chocolate, honey and dried plum
+brugal-1888|Brugal 1888||Brugal|rm|80||1|50|18|||Brugal|40|Toffee, cinnamon and sherry
+bacardi-ocho-8-year|Bacardí Ocho 8 Year||Bacardí|rm|80|8|1|42|20|||Bacardí|30|Apricot, nutmeg and vanilla
+plantation-xo-20th-anniversary|Planteray XO 20th Anniversary|Planteray XO|Planteray|rm|80||1|60|8|plantation||Plantation|60|Coconut, vanilla and toasted sugar
+el-dorado-12-year|El Dorado 12 Year||Demerara Distillers|rm|80|12|1|56|12|||El Dorado|50|Brown sugar, honey and dried fruit
+el-dorado-21-year|El Dorado 21 Year||Demerara Distillers|rm|86|21|2|76|16|||El Dorado|135|Dark caramel, spice and old oak
+privateer-navy-yard|Privateer Navy Yard||Privateer|rm|110||2|60|46|||Privateer|60|Brown sugar, charred oak and heat
+barcelo-imperial|Barceló Imperial||Barceló|rm|76||2|46|12|||Barceló|40|Toffee, vanilla and dried fruit
+don-julio-1942|Don Julio 1942|Don Julio 1942|Don Julio|tq|80||1|58|10|nineteen forty two||Don Julio|150|Vanilla, caramel and roasted agave
+don-julio-anejo|Don Julio Añejo||Don Julio|tq|80||1|46|20|||Don Julio|60|Butterscotch, citrus and light oak
+patron-extra-anejo|Patrón Extra Añejo||Patrón|tq|80|3|1|56|18|||Patrón|90|Honey, dried fruit and vanilla oak
+el-tesoro-extra-anejo|El Tesoro Extra Añejo||La Alteña|tq|80|4|2|62|18|||El Tesoro|110|Caramel, cinnamon and rich oak
+el-tesoro-anejo|El Tesoro Añejo||La Alteña|tq|80||1|50|24|||El Tesoro|75|Butterscotch, oak and pepper
+tapatio-excelencia|Tapatio Excelencia||La Alteña|tq|80|4|2|64|20|||Tapatio|150|Vanilla, charred oak and cooked agave
+jose-cuervo-reserva-de-la-familia-extra-anejo|José Cuervo Reserva de la Familia Extra Añejo||José Cuervo|tq|80|3|2|62|18|||José Cuervo|170|Vanilla, almond and toasted oak
+fortaleza-anejo|Fortaleza Añejo||Fortaleza|tq|80||3|58|20|||Fortaleza||Butterscotch, cooked agave and fruit
+siete-leguas-anejo|Siete Leguas Añejo||Siete Leguas|tq|80||2|48|24|7 leguas||Siete Leguas|75|Vanilla, pepper and cooked agave
+g4-anejo|G4 Añejo||El Pandillo|tq|86||2|48|22|||G4|75|Cinnamon, vanilla and cooked agave
+tequila-ocho-anejo|Tequila Ocho Añejo||Tequila Ocho|tq|80||2|48|22|||Tequila Ocho|75|Butterscotch, citrus and cooked agave
+casa-noble-anejo|Casa Noble Añejo||Casa Noble|tq|80||1|50|16|||Casa Noble|55|Vanilla, dried fruit and French oak
+clase-azul-reposado|Clase Azul Reposado||Clase Azul|tq|80||1|48|6|||Clase Azul|175|Vanilla, toffee and sweet agave
+herradura-legend|Herradura Legend||Herradura|tq|80||2|58|16|||Herradura|100|Dark chocolate, vanilla and dried fruit
+tears-of-llorona-no-3-extra-anejo|Tears of Llorona No. 3 Extra Añejo||Tears of Llorona|tq|86|5|2|78|20|||Tears of Llorona|250|Dried fruit, chocolate and sherry oak
+avion-reserva-44-extra-anejo|Avión Reserva 44 Extra Añejo||Avión|tq|80|3|2|58|14|||Avión|100|Vanilla bean, caramel and coconut
+casamigos-anejo|Casamigos Añejo||Casamigos|tq|80||1|42|14|||Casamigos|45|Caramel, vanilla and light spice`;
 const LIBRARY=`=Weller|Buffalo Trace|wb|btw
 Millennium,99;Centennial 10 Year,100,10;!Daniel Weller Emmer Wheat,94;!Daniel Weller Spelt Wheat,94;Antique 7 Year (old label),107,7;19 Year,90,19
 @wlw
@@ -910,7 +1170,7 @@ Straight Bourbon,94;Highest Rye,109;Gatsby Reserve,v100,15;Babe Ruth Reserve,111
 =Rossville Union|Ross & Squibb|ry
 Straight Rye,94;Barrel Proof Rye,v113;Bottled in Bond Rye,100
 =Penelope|Penelope|hb
-Four Grain,80;Straight Bourbon 6 Year,92,6;Straight Rye 6 Year,92,6,ry;Barrel Strength,v115;Barrel Strength 7 Year,115,7;Toasted Series,100;Wheated,95,,wb;Private Select;Rosé Cask Finish,94;Valencia,95;Rio,98;Riviera,94;Havana,93;Tokaji,106;Madagascar,99;Estate Collection 9 Year,,9;Estate Collection 10 Year,v107,10;Estate Collection 11 Year,,11;Estate Collection 13 Year,,13;Estate Collection 17 Year American Light,,17,am;Cigar Sessions,117;Project X Cherrywood,112;Founder’s Reserve;Omega;Toasted Rye,,,ry;Architects of Golf,94
+Four Grain,80;Straight Bourbon 6 Year,92,6;Straight Rye 6 Year,92,6,ry;Barrel Strength,v115;Barrel Strength 7 Year,115,7;Toasted Series,100;Wheated,95,,wb;Private Select;Rosé Cask Finish,94;Valencia,95;Rio,98;Riviera,94;Havana,93;Tokaji,106,,ry;Madagascar,99;Estate Collection 9 Year,,9;Estate Collection 10 Year,v107,10;Estate Collection 11 Year,,11;Estate Collection 13 Year,,13;Estate Collection 17 Year American Light,,17,am;Cigar Sessions,117;Project X Cherrywood,112;Founder’s Reserve;Omega;Toasted Rye,,,ry;Architects of Golf,94
 =Redemption|Redemption|hb
 Bourbon,88;High Rye Bourbon,92;Wheated Bourbon,96,,wb;Barrel Proof Rye,v112,10,ry;Barrel Proof High Rye Bourbon,v115,9;Rum Cask Finish Rye,94,,ry;Cognac Cask Finish,99;Sur Lee Rye,94,,ry;Ancients 18 Year Rye,,18,ry
 =Bulleit|Bulleit|hb
@@ -1350,7 +1610,7 @@ Small Batch,95;Cask Strength,115;Isle of Peat,95,,am;Heresy Rye,105,,ry;Luchador
 =Blackened|Sweet Amber|am
 American Whiskey,90;Cask Strength,109;Rye the Lightning,90,,ry;Willett Collaboration Rye,109.2,,ry;Wes Henderson Collaboration,97;Rabbit Hole Collaboration
 =Bib & Tucker|Bib & Tucker|lb
-6 Year,92,6;10 Year,91,10;Double Char,88,6;Gold Roast,92
+6 Year,92,6;10 Year,92,10;Double Char,88,6;Gold Roast,92
 =Masterson’s|35 Maple Street|ry
 10 Year Straight Rye,90,10;Straight Barley,,,am;Straight Wheat,,,am
 =Black Maple Hill|Black Maple Hill|lb
@@ -2432,13 +2692,111 @@ Black Seal,80;Family Reserve Old Rum,80
 =Angostura|Angostura|rm
 1919,80;1824,80,12
 =Privateer|Privateer|rm
-Navy Yard,110`;
+Navy Yard,110
+=Don Julio|Don Julio|tq
+1942,80,,,nineteen forty two;Añejo,80;Reposado,80;70th Añejo Cristalino,80,,,seventy setenta;Ultima Reserva,80;Alma Miel,80;Rosado Reposado,80;Blanco,80
+=Patrón|Patrón|tq
+Extra Añejo,80,3;Añejo,80;Reposado,80;Añejo Cristalino,80;El Alto,80;Silver,80;Gran Patrón Burdeos,80;Gran Patrón Piedra,80
+=Clase Azul|Clase Azul|tq
+Reposado,80;Añejo,80;Gold,80;Ultra,80;Plata,80
+=Casamigos|Casamigos|tq
+Añejo,80;Reposado,80;Cristalino,80;Blanco,80
+=Fortaleza|Fortaleza|tq
+Añejo,80;Reposado,80;Blanco,80;Still Strength Blanco,92;Winter Blend Reposado,92
+=El Tesoro|La Alteña|tq
+Extra Añejo,80,4;Añejo,80;Reposado,80;Blanco,80;Paradiso,80,5
+=Tapatio|La Alteña|tq
+Excelencia,80,4;Añejo,80;Reposado,80;Blanco,80;Blanco 110,110
+=Siete Leguas|Siete Leguas|tq
+Añejo,80,,,7 leguas;Reposado,80,,,7 leguas;Blanco,80,,,7 leguas;D’Antaño Extra Añejo,80,5,,7 leguas
+=G4|El Pandillo|tq
+Añejo,86;Extra Añejo,,3;Reposado,80;Blanco,80;Blanco 108,108
+=Terralta|El Pandillo|tq
+Añejo,80;Extra Añejo,80,3;Reposado,80;Blanco,80;Blanco 110,110
+=Tequila Ocho|Tequila Ocho|tq
+Añejo,80;Extra Añejo,80,3;Reposado,80;Plata,80
+=Casa Noble|Casa Noble|tq
+Añejo,80;Reposado,80;Blanco,80;Single Barrel Extra Añejo,80,5
+=Herradura|Herradura|tq
+Legend,80;Añejo,80;Reposado,80;Ultra,80;Selección Suprema,80,4;Silver,80
+=José Cuervo|José Cuervo|tq
+Reserva de la Familia Extra Añejo,80,3;Reserva de la Familia Reposado,80;Reserva de la Familia Añejo Cristalino,80;Tradicional Añejo,80;Tradicional Reposado,80;Tradicional Cristalino,80;Especial Gold,80
+=1800|José Cuervo|tq
+Añejo,80;Cristalino,80;Milenio Extra Añejo,80,3;Reposado,80;Silver,80
+=Maestro Dobel|José Cuervo|tq
+Diamante Cristalino,80;Añejo,80;Reposado,80;50 Cristalino Extra Añejo,80,3;Atelier Extra Añejo,80,3
+=Gran Centenario|José Cuervo|tq
+Añejo,80;Reposado,80;Leyenda Extra Añejo,80,4;Gallardo Cristalino,80
+=Avión|Avión|tq
+Reserva 44 Extra Añejo,80,3;Añejo,80;Reposado,80;Reserva Cristalino,80
+=Tears of Llorona|Tears of Llorona|tq
+No. 3 Extra Añejo,86,5
+=Cincoro|Cincoro|tq
+Añejo,80;Reposado,80;Extra Añejo,80,3;Blanco,80
+=Komos|Komos|tq
+Añejo Cristalino,80;Reposado Rosa,80;Extra Añejo,80,3
+=Adictivo|Adictivo|tq
+Extra Añejo,80,5;Añejo,80,2;Reposado,80
+=Casa Dragones|Casa Dragones|tq
+Añejo Barrel Blend,80;Joven,80;Reposado Mizunara,80;Blanco,80
+=Cascahuín|Cascahuín|tq
+Extra Añejo,86,4;Añejo,80;Reposado,80;Tahona Blanco,84
+=Arette|Arette|tq
+Gran Clase Extra Añejo,80,3;Artesanal Suave Añejo,80;Reposado,80;Blanco,80
+=Don Fulano|Don Fulano|tq
+Imperial Extra Añejo,80,5;Añejo,80;Reposado,80;Fuerte Blanco,100
+=Espolòn|Espolòn|tq
+Añejo,80;Extra Añejo,80;Reposado,80;Blanco,80
+=Cazadores|Cazadores|tq
+Añejo,80;Extra Añejo,80,3;Reposado,80;Añejo Cristalino,80
+=Corralejo|Corralejo|tq
+Añejo,80;Reposado,80;1821 Extra Añejo,80,3
+=Milagro|Milagro|tq
+Añejo,80;Reposado,80;Select Barrel Reserve Añejo,80;Silver,80
+=Hornitos|Hornitos|tq
+Añejo,80;Reposado,80;Black Barrel Añejo,80;Cristalino,80
+=Tres Generaciones|Tres Generaciones|tq
+Añejo,80;Reposado,80
+=Tres Agaves|Tres Agaves|tq
+Añejo,80;Extra Añejo,80,4;Reposado,80
+=Teremana|Teremana|tq
+Añejo,80;Reposado,80;Blanco,80
+=Código 1530|Código 1530|tq
+Añejo,80;Reposado,80;Origen Extra Añejo,80,6;Rosa,80
+=Volcán De Mi Tierra|Volcán|tq
+Reposado,80;Cristalino,80;X.A,80
+=Mijenta|Mijenta|tq
+Añejo Gran Reserva,80;Reposado,80;Blanco,80
+=El Mayor|El Mayor|tq
+Añejo,80;Extra Añejo,80,3;Reposado,80;Cristalino,80
+=Gran Coramino|Gran Coramino|tq
+Añejo,80;Reposado Cristalino,80
+=818|818|tq
+Añejo,80;Reposado,80;Eight Reserve Añejo,80
+=Olmeca Altos|Olmeca|tq
+Añejo,80;Reposado,80;Plata,80
+=Lunazul|Lunazul|tq
+Añejo,80;Reposado,80;Blanco,80
+=El Jimador|Herradura|tq
+Añejo,80;Reposado,80;Silver,80
+=Cazcanes|Cazcanes|tq
+No. 7 Añejo,80;No. 7 Reposado,80;No. 7 Blanco,80;No. 9 Blanco,100
+=Pasote|Pasote|tq
+Añejo,80;Reposado,80;Blanco,80
+=Chamucos|Chamucos|tq
+Añejo,80;Reposado,80;Blanco,80
+=La Gritona|La Gritona|tq
+Reposado,80
+=Lalo|Lalo|tq
+Blanco,80
+=Lobos 1707|Lobos 1707|tq
+Extra Añejo,80,3;Reposado,80;Joven,80`;
 const G={"map":["f","M3.5 6.8 8 4.8v12.5l-4.5 2zM9.8 4.8l4.4 2v12.5l-4.4-2zM16 6.8l4.5-2v12.5l-4.5 2z"],"bottle":["f","M10.1 2.4h3.8a.5.5 0 0 1 .5.5v3.7c0 1.2.5 1.8 1.3 2.6 1.1 1.1 1.8 2.100 1.800 3.700v6.900a1.900 1.900 0 0 1-1.900 1.900H8.400a1.900 1.900 0 0 1-1.900-1.900v-6.900c0-1.600.700-2.600 1.800-3.700.800-.800 1.300-1.400 1.300-2.600V2.900a.5.5 0 0 1 .5-.5zM8.500 13.400v4.200h7v-4.200z"],"glass":["f","M4.400 4h15.200a1 1 0 0 1 1 1.100l-1.300 13.100A2 2 0 0 1 17.300 20H6.700a2 2 0 0 1-2-1.800L3.400 5.100A1 1 0 0 1 4.400 4zM5.500 5.900l.52 5.300h11.96l.52-5.300z"],"bookmark":["s","M7.200 3.900h9.600a1.300 1.300 0 0 1 1.300 1.300v14.700L12 15.500l-6.100 4.400V5.200a1.300 1.300 0 0 1 1.300-1.300z"],"bookmarkF":["f","M7.100 3h9.800A2.100 2.100 0 0 1 19 5.100v15.100c0 .8-.9 1.200-1.500.8L12 17l-5.500 4c-.6.4-1.500 0-1.500-.8V5.100A2.100 2.100 0 0 1 7.100 3z"],"search":["s","M10.700 4.300a6.400 6.400 0 1 1 0 12.800 6.400 6.400 0 0 1 0-12.800zM15.400 15.400l4.700 4.700"],"plus":["s","M12 4.800v14.400M4.800 12h14.400"],"x":["s","M6.300 6.300l11.400 11.400M17.700 6.300L6.300 17.700"],"check":["s","M5 12.800l4.500 4.500L19 6.900"],"heart":["f","M12 20.600c-.3 0-.6-.1-.9-.3C6.400 17 3 13.600 3 9.500 3 6.600 5.200 4.400 7.900 4.400c1.700 0 3.200.9 4.100 2.300.9-1.400 2.400-2.300 4.100-2.300 2.700 0 4.900 2.200 4.900 5.100 0 4.100-3.400 7.500-8.100 10.800-.3.200-.6.300-.9.300z"],"left":["s","M14.800 4.800L7.600 12l7.200 7.200"],"right":["s","M9.200 4.800l7.200 7.200-7.200 7.200"],"down":["s","M4.800 9.200l7.200 7.200 7.200-7.200"],"filter":["s","M4 7.500h16M7.200 12.300h9.600M10.300 17.100h3.400"],"share":["s","M8.300 9.600H7.200a2 2 0 0 0-2 2v6.700a2 2 0 0 0 2 2h9.600a2 2 0 0 0 2-2v-6.700a2 2 0 0 0-2-2h-1.100M12 14.300V3.700M8.700 6.800L12 3.500l3.300 3.300"],"addbox":["s","M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM12 8.300v7.400M8.300 12h7.400"],"dots":["f","M5.300 10.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600zM12 10.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600zM18.700 10.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"],"camera":["f","M9.600 4.800h4.800c.6 0 1.100.3 1.400.8l1 1.600h2.400A1.800 1.800 0 0 1 21 9v8.400a1.800 1.800 0 0 1-1.800 1.800H4.800A1.800 1.800 0 0 1 3 17.400V9a1.800 1.800 0 0 1 1.800-1.800h2.400l1-1.600c.3-.5.8-.8 1.400-.8zM12 9.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600zM12 10.900a2.100 2.100 0 1 1 0 4.200 2.100 2.100 0 0 1 0-4.200z"],"up":["s","M12 14.800V4.300M7.900 8.200L12 4.100l4.100 4.100M4.600 14.600v3a2.200 2.200 0 0 0 2.200 2.200h10.400a2.200 2.200 0 0 0 2.200-2.200v-3"],"in":["s","M12 4.200v10.500M7.900 10.800l4.100 4.100 4.100-4.100M4.600 14.600v3a2.200 2.200 0 0 0 2.200 2.200h10.400a2.200 2.200 0 0 0 2.200-2.200v-3"],"table":["s","M6 4.800h12a1.900 1.900 0 0 1 1.900 1.900v10.600a1.900 1.900 0 0 1-1.900 1.900H6a1.900 1.900 0 0 1-1.900-1.900V6.700A1.900 1.900 0 0 1 6 4.800zM4.100 9.600h15.800M4.100 14.400h15.800M10 9.600v9.600"],"drop":["f","M12 2.900c.4 0 .7.2.9.5 3 3.900 5.700 7.200 5.700 10.900a6.600 6.600 0 0 1-13.200 0c0-3.700 2.700-7 5.700-10.900.2-.3.500-.5.900-.5z"],"person":["f","M12 3.600a4.100 4.100 0 1 1 0 8.200 4.100 4.100 0 0 1 0-8.200zM12 13.600c4.400 0 8 2.600 8 5.400 0 1-.8 1.700-1.800 1.700H5.800C4.800 20.700 4 20 4 19c0-2.800 3.600-5.400 8-5.400z"],"trash":["s","M4.800 6.800h14.400M9.300 6.600V5.200a1.300 1.300 0 0 1 1.300-1.300h2.800a1.300 1.300 0 0 1 1.300 1.300v1.400M6.600 7l.8 11.300a1.900 1.900 0 0 0 1.900 1.800h5.400a1.900 1.900 0 0 0 1.900-1.800L17.400 7"],"chev":["s","M4.800 14.800l7.200-7.200 7.200 7.200"],"sort":["s","M8 9.600l4-4 4 4M8 14.400l4 4 4-4"],"shelves":["s","M4 9.500h16M4 19h16M7 9.500v-5M11 9.500v-5M15.500 9.500l1.500-4.800M7 19v-5M12 19v-5M16.500 19v-5"]};
 /* how different two kinds of whiskey are */
 const FAR={wblb:1,wbhb:1.4,lbhb:.8,lbtn:1,wbtn:1.2,hbtn:1.1,lbry:1.6,hbry:1,wbry:2.2,tnry:1.4,lbam:.8,wbam:.8,hbam:.9,tnam:.9,ryam:1.3,irsc:.8,irjp:.7,scjp:.6,irpk:1.8,scpk:1.4,jppk:1.6,irwo:.8,scwo:.8,jpwo:.8,pkwo:1.6,brrm:1.6,amca:.7,ryca:1.1,lbca:1.2,hbca:1.1,wbca:1.3,tnca:1.1,irca:.9,scca:1,jpca:.9,woca:.8};
-const far=(a,b)=>a===b?0:FAR[a+b]??FAR[b+a]??(/br|rm/.test(a+b)?2.5:2.2);
+const far=(a,b)=>a===b?0:FAR[a+b]??FAR[b+a]??(/br|rm|tq/.test(a+b)?2.5:2.2);
 const num=v=>v==null||v===''?null:+String(v).replace(/[^\d.]/g,'')||null;
-const ageOf=x=>num(x.age)??(/wb|lb|hb|tn|am|ry/.test(x.r)?6:9),proofOf=x=>num(x.proof)??90;
+const ageOf=x=>num(x.age)??(/wb|lb|hb|tn|am|ry/.test(x.r)?6:x.r==='tq'?3:9),proofOf=x=>num(x.proof)??90;
 const Y={love:1,fine:.3,no:0};
 /* how alike two bottles are, 0 to 1 */
 const alike=(a,b)=>{const same=a.mash&&a.mash===b.mash,k=same?0:far(a.r,b.r),h=same?0:a.house===b.house?.15:.5,
@@ -2484,27 +2842,28 @@ const APP=navigator.standalone===true||matchMedia('(display-mode:standalone)').m
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/ß/g,'ss').replace(/æ/g,'ae').replace(/ð/g,'d').replace(/[’'.*&]/g,'').replace(/[^a-z0-9]+/g,' ').trim(),slug=s=>norm(s).replace(/ /g,'-');
 
 /* ---------- the library ---------- */
-const KIND={wb:'wheated bourbon',lb:'bourbon',hb:'high rye bourbon',ry:'rye',tn:'Tennessee whiskey',ir:'Irish whiskey',sc:'scotch',pk:'smoky whisky',jp:'Japanese whisky',am:'American whiskey',ca:'Canadian whisky',wo:'world whisky',br:'brandy',rm:'rum'};
-const SEC={bb:'Bourbon',wb:'Wheated Bourbon',ry:'Rye',tn:'Tennessee',am:'Other American',sc:'Scotch',ir:'Irish',jp:'Japanese',ca:'Canadian',wo:'World',br:'Brandy and Rum'};
+const KIND={wb:'wheated bourbon',lb:'bourbon',hb:'high rye bourbon',ry:'rye',tn:'Tennessee whiskey',ir:'Irish whiskey',sc:'scotch',pk:'smoky whisky',jp:'Japanese whisky',am:'American whiskey',ca:'Canadian whisky',wo:'world whisky',br:'brandy',rm:'rum',tq:'tequila'};
+const SEC={bb:'Bourbon',wb:'Wheated Bourbon',ry:'Rye',tn:'Tennessee',am:'Other American',sc:'Scotch',ir:'Irish',jp:'Japanese',ca:'Canadian',wo:'World',br:'Brandy',rm:'Rum',tq:'Tequila'};
 /* a fair first guess at where a whiskey sits, from its type, proof, age and finish */
-const guess=(r,age,proof,name='')=>{const [d,b,a0,g]={wb:[46,20,7,3.4],lb:[46,34,7,3.2],hb:[44,46,7,3],ry:[40,56,5,3],tn:[34,50,6,2.8],ir:[42,20,10,2.2],sc:[42,30,12,2.1],pk:[46,76,12,1.6],jp:[46,26,12,2.3],am:[40,34,5,3],ca:[34,28,10,2],wo:[44,32,6,2.4],br:[52,28,8,2],rm:[48,22,8,2.2]}[r]||[46,34,7,3],a=num(age),p=num(proof),f=/sherry|oloroso|pedro|\bpx\b|\bport\b|madeira|cognac|armagnac|\brum\b|wine|cabernet|sauternes|tokaj|amburana|toasted|double oak|double barrel|stout|honey/i.test(name)?6:0;return {d:Math.round(clamp(d+f+(a?(a-a0)*g:0)+(p>100?(p-100)*.35:0),8,95)),b:Math.round(clamp(b-f/2+(p?(p-95)*.75:0)+(a>20?(a-20)*1.2:0),6,94))}};
+const guess=(r,age,proof,name='')=>{const [d,b,a0,g]={wb:[46,20,7,3.4],lb:[46,34,7,3.2],hb:[44,46,7,3],ry:[40,56,5,3],tn:[34,50,6,2.8],ir:[42,20,10,2.2],sc:[42,30,12,2.1],pk:[46,76,12,1.6],jp:[46,26,12,2.3],am:[40,34,5,3],ca:[34,28,10,2],wo:[44,32,6,2.4],br:[52,28,8,2],rm:[48,22,8,2.2],tq:[42,24,3,3]}[r]||[46,34,7,3],a=num(age),p=num(proof),f=/sherry|oloroso|pedro|\bpx\b|\bport\b|madeira|cognac|armagnac|\brum\b|wine|cabernet|sauternes|tokaj|amburana|toasted|double oak|double barrel|stout|honey/i.test(name)?6:r==='tq'?/extra añejo|reserva/i.test(name)?8:/blanco|silver|plata|joven/i.test(name)?-18:0:0;return {d:Math.round(clamp(d+f+(a?(a-a0)*g:0)+(p>100?(p-100)*.35:0),8,95)),b:Math.round(clamp(b-f/2+(p?(p-95)*.75:0)+(a>20?(a-20)*1.2:0),6,94))}};
 /* where a maker is from, read off its usual type unless the library says otherwise */
-const REG=r=>/^(ir|sc|jp|ca|wo)$/.test(r)?r:r==='pk'?'sc':/br|rm/.test(r)?'':'us';
+const REG=r=>/^(ir|sc|jp|ca|wo)$/.test(r)?r:r==='pk'?'sc':/br|rm|tq/.test(r)?'':'us';
 const C={},BRAND=new Map(),brand=(n,house,reg)=>{let b=BRAND.get(n);if(!b)BRAND.set(n,b={n,house,reg:reg||'',ids:[]});return b};
-/* these 332 are placed on the map by hand, from reviews */
-CATALOG.trim().split('\n').forEach(l=>{const [id,n,s,house,r,proof,age,find,d,b,alias,mash,of]=l.split('|');C[id]={id,n,s,house,r,proof,age,find:+find,d:+d,b:+b,alias,mash,brand:of}});
+const brief=n=>{const t=n.replace(/ \(.*\)$/,'').replace(/ (Year|Bourbon|Straight|Kentucky|Whiske?y|Finish(ed)?|Edition|Collection)\b/g,'').replace(/\s+/g,' ').trim();return t.length<=26?t:t.slice(0,27).replace(/\s+\S*$/,'')};
+/* these are placed on the map by hand, from reviews, with a rough price and what they taste like. The first list is the well-known ones. */
+[CATALOG,PICKS].forEach((T,k)=>T.trim().split('\n').forEach(l=>{const [id,n,s,house,r,proof,age,find,d,b,alias,mash,of,cost,taste]=l.split('|');C[id]={id,n,s:s||brief(n),house,r,proof,age,find:+find,d:+d,b:+b,alias,mash,brand:of,cost:+cost||0,taste};if(k)C[id].late=1}));
 /* the rest are placed by guess(), and the app says so */
-{let B,last;const brief=n=>{const t=n.replace(/ \(.*\)$/,'').replace(/ (Year|Bourbon|Straight|Kentucky|Whiske?y|Finish(ed)?|Edition|Collection)\b/g,'').replace(/\s+/g,' ').trim();return t.length<=26?t:t.slice(0,27).replace(/\s+\S*$/,'')};
+{let B,last;
  for(const l of LIBRARY.trim().split('\n')){const c=l[0];
   if(c==='='){const [n,h,r,m,o]=l.slice(1).split('|');B={n,h:h||n,r,m:m||''};brand(n,B.h,o||REG(r));continue}
   if(c==='@'){last=l.slice(1);continue}
   for(const it of (c==='>'?l.slice(1):l).split(';')){if(!it)continue;const [k,proof='',age='',r,alias='']=it.split(',').map(v=>v.trim());
    if(c==='>'){const p=C[last],id=last+'-'+slug(k),da=(num(age)??num(p.age)??0)-(num(p.age)??num(age)??0),dp=(num(proof)??num(p.proof)??0)-(num(p.proof)??num(proof)??0);
     C[id]={...p,id,n:p.n+' '+k,s:p.s+' '+k.replace(/ \(.*\)$/,''),lab:k,proof,age:age||p.age,of:last,g:1,kids:undefined,d:clamp(p.d+clamp(da*1.4,-8,8)+dp*.15,8,95),b:clamp(p.b+dp*.55,6,94)};(p.kids??=[]).push(id)}
-   else{const n=k==='.'?B.n:k[0]==='!'?k.slice(1):B.n+' '+k,t=r||B.r;last=slug(n);C[last]={id:last,n,s:brief(n),house:B.h,r:t,proof,age,alias,mash:t===B.r?B.m:'',brand:B.n,g:1,...guess(t,age,proof,n)}}}}}
+   else{const n=k==='.'?B.n:k[0]==='!'?k.slice(1):B.n+' '+k,t=r||B.r;last=slug(n);if(!C[last])C[last]={id:last,n,s:brief(n),house:B.h,r:t,proof,age,alias,mash:t===B.r?B.m:'',brand:B.n,g:1,...guess(t,age,proof,n)}}}}}
 for(const x of Object.values(C)){const b=brand(x.brand,x.house,REG(x.r));if(!x.of)b.ids.push(x.id);x.lab??=x.n.startsWith(x.brand+' ')?x.n.slice(x.brand.length+1).replace(/^(\d+)$/,(m,v)=>v<60?v+' Year':v):x.n}
 const TOTAL=Math.floor(Object.keys(C).length/100)*100,region=o=>BRAND.get(o.brand)?.reg||'';
-const secs=o=>{const a=[],g=region(o);if(/lb|hb|wb/.test(o.r))a.push('bb');if(o.r==='wb')a.push('wb');if(/ry|tn|am|sc|ir|jp|ca|wo/.test(o.r))a.push(o.r);if(o.r==='pk')a.push(g==='us'?'am':g||'sc');if(/br|rm/.test(o.r))a.push('br');if(g&&g!=='us'&&!a.includes(g))a.push(g);return a};
+const secs=o=>{const a=[],g=region(o);if(/lb|hb|wb/.test(o.r))a.push('bb');if(o.r==='wb')a.push('wb');if(/ry|tn|am|sc|ir|jp|ca|wo/.test(o.r))a.push(o.r);if(o.r==='pk')a.push(g==='us'?'am':g||'sc');if(/br|rm|tq/.test(o.r))a.push(o.r);if(g&&g!=='us'&&!a.includes(g))a.push(g);return a};
 const kind=o=>o.r==='pk'?{sc:'smoky scotch',ir:'smoky Irish whiskey',jp:'smoky Japanese whisky',us:'smoky American whiskey',am:'smoky American whiskey'}[region(o)||'sc']||'smoky whisky':KIND[o.r];
 
 const TAG={rich:['Rich',12,0],sweet:['Sweet',4,-4],smooth:['Smooth',0,-10],fruity:['Fruity',4,0],long:['Long finish',8,0],thin:['Thin',-26,0],burn:['Burn',0,22],spicy:['Spicy',0,18],smoky:['Smoky',0,26],dry:['Dry or oaky',0,14]};
@@ -2524,7 +2883,7 @@ hedonism:['Scotch made from grain instead of malt, so you get vanilla, toffee an
 const FAMOUS=['bookers','lag16','bulleit','bulleitrye','makers','wt101','frsingle','basil','jwblack','laph10','kc9','gfid12','crown','ritt','rarebreed','glenlivet12','jameson','woodford','of1920','larceny','talisker','wp10','stagg','highland'];
 
 /* ---------- your list ---------- */
-const S={log:{},settled:{},lean:{},avoid:'',tab:'map',view:'had',pick:null,filter:'All',backup:null,changes:0,cmp:null,sheet:null,trail:[],more:{},stocked:false,y:{}};
+const S={log:{},settled:{},lean:{},avoid:'',tab:'map',view:'had',pick:null,filter:'All',backup:null,changes:0,cmp:null,sheet:null,trail:[],more:{},show:'',stocked:false,y:{}};
 let L=[],W=[...PRIOR],ODDS=new Map();
 const get=id=>{const c=C[id]||{},r=S.log[id]||{},o={id,r:'lb',d:50,b:35,n:r.name||id,s:r.name||id,house:'',proof:'',age:'',...c,...(r.facts||{}),v:r.verdict||null,rec:r};
  if(r.d!=null){o.d=r.d;o.b=r.b}o.d=clamp(+o.d,4,98);o.b=clamp(+o.b,2,96);return o};
@@ -2539,8 +2898,10 @@ const facts=o=>{let s=[...nums(o),kind(o)].join(', ');if(s.length>38)s=s.replace
 const line=t=>[t.P!=null&&`${t.P} proof`,t.A!=null&&`${t.A} years`].filter(Boolean).join(' and ');
 const lean=x=>[x.d<47&&'light',x.b>43&&'sharp'].filter(Boolean).join(' and ')||'a little off what you like';
 const like=(o,x)=>o.mash&&o.mash===x.mash?'Same recipe as':o.house&&o.house===x.house&&far(o.r,x.r)<.5?'Same house as':'Closest to';
+/* brandy, rum or tequila before he has rated one: the map can point at it, but nothing backs it up */
+const fresh=r=>/br|rm|tq/.test(r)&&!L.some(o=>o.r===r);
 const why=x=>{const n=near(x,L)[0],t=splitOf(x.r,L),p=chance(x.id);let s='';
- if(!n||n.s<.12)s='Nothing you’ve had is close to it.';
+ if(fresh(x.r))s=`You haven’t rated a ${KIND[x.r]} yet, so this only goes by how rich and smooth it is.`;else if(!n||n.s<.12)s='Nothing you’ve had is close to it.';
  else{s=`${like(n.o,x)} ${n.o.s}, which ${WAS[n.o.v]}.`;if(p<.41&&n.o.v==='love'&&!(t&&passes(t,x)===0))s+=` But it runs ${lean(x)}.`;else if(p>=.55&&n.o.v!=='love')s+=' But it lands right where your favorites do.'}
  if(t){const q=passes(t,x),k=KIND[x.r];if(q===1)s+=` Every ${k} you’ve loved had at least ${line(t)}, and so does this.`;else if(q===0)s+=` Every ${k} you’ve loved had at least ${line(t)}. This falls short.`}
  if(rough(x.id))s+=` This is a rough guess from its ${[ 'type',num(x.proof)&&'proof',num(x.age)&&'age'].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1')}.`;return s};
@@ -2549,8 +2910,16 @@ const COUNT=['none','one','two','three','four','five','six','seven','eight','nin
 const surprise=()=>{if(L.length<8)return null;let best=null;for(const o of L){const r=o.rec;if(r.d!=null||r.ok||o.v==='fine')continue;const p=odds(o,L.filter(x=>x.id!==o.id)),g=o.v==='love'?(p<.4?1-p:0):p>.48?p:0;if(g&&(!best||g>best.g))best={o,p,g}}return best};
 const backtest=()=>L.reduce((n,o)=>n+((odds(o,L.filter(x=>x.id!==o.id))>=.5)===(o.v==='love')),0);
 const ONE=new Set(['willett8','willett9']);/* single barrels, long gone */
-/* suggestions come only from whiskeys placed by hand. A guess isn't good enough to send you shopping. */
-const bets=f=>Object.keys(C).filter(id=>!C[id].g&&!ONE.has(id)&&!S.log[id]&&C[id].find===f&&chance(id)>=.55).sort((a,b)=>chance(b)-chance(a));
+/* suggestions come only from bottles placed by hand. A guess isn't good enough to send you shopping. They sit in buckets by type. */
+const bucket=o=>o.r==='wb'?'wb':secs(o)[0],HAND={};for(const o of Object.values(C))if(!o.g&&!ONE.has(o.id))(HAND[bucket(o)]??=[]).push(o.id);
+const spirit=k=>/br|rm|tq/.test(k);
+/* the best of one bucket: some easy to buy, some that take looking, some rare, two to a maker, and nothing the app would call a long shot. The first three are the best of each, so there's one for the store, one to look for and one to order at a bar. */
+const picks=(k,ok,wide)=>{const T=[0,[],[],[]],n={},top=wide?[0,9,12,8]:ok?[0,8,8,8]:[0,5,6,4],low=wide?[0,9,12,5]:[0,3,5,2];
+ for(const [id,p] of (HAND[k]||[]).filter(id=>!S.log[id]&&(!ok||ok(C[id]))).map(id=>[id,chance(id)]).sort((a,b)=>b[1]-a[1])){const {brand:b,find:f}=C[id],t=T[f];if(word(p)==='long shot')break;if((n[b]||0)>(wide?2:1)||t.length>=top[f]||(p<.55&&t.length>=low[f]))continue;n[b]=(n[b]||0)+1;t.push(id)}
+ const first=[1,2,3].flatMap(f=>T[f].slice(0,1)),rest=[1,2,3].flatMap(f=>T[f].slice(1));while(first.length<3&&rest.length){const id=rest.reduce((a,b)=>chance(b)>chance(a)?b:a);rest.splice(rest.indexOf(id),1);first.push(id)}return [...first,...rest]};
+/* every bucket with something in it, strongest first, whiskey ahead of the rest */
+const buckets=(ok,only)=>Object.keys(SEC).filter(k=>!only||k===only).map(k=>{const ids=picks(k,ok,!!only),t=ids.slice(0,3);return {k,ids,p:t.reduce((n,i)=>n+chance(i),0)/(t.length||1)}}).filter(b=>b.ids.length).sort((a,b)=>spirit(a.k)-spirit(b.k)||b.p-a.p);
+const about=o=>o.find===3?'Rare, so look for a pour':o.cost?`About $${o.cost}${o.find===2?', takes some looking':''}`:['','Easy to find','Takes some looking'][o.find]||'';
 const nextDuel=()=>{let left=0,first=null;for(const v of ['love','fine','no']){const t=tier(v);for(let i=0;i<t.length-1;i++)if(!S.settled[[t[i].id,t[i+1].id].sort().join('~')]){left++;first??=[t[i],t[i+1]]}}return first&&{pair:first,left}};
 
 /* ---------- saving ---------- */
@@ -2714,7 +3083,7 @@ const pickPin=id=>{S.pick=id;for(const p of M.pts)p.el.classList.toggle('on',p.o
 const reveal=()=>{const p=M.pts.find(p=>p.o.id===S.pick);if(!p)return;const lim=innerHeight-Sh.med-70;M.pad=Sh.med;if(p.Y>lim){const y0=M.y,y=y0-(p.Y-lim);M.run?.stop();M.run=spring(0,100,0,t=>{M.y=mix(y0,y,t/100);drawMap()},settleMap,.45,1)}else drawMap(true)};
 
 /* ---------- pieces ---------- */
-const row=(id,o={})=>{const x=get(id),b=here(id)[0];return `<div class="row" data-id="${esc(id)}"><button type="button" class="rt" data-a="open" data-id="${esc(id)}">${art(x,44)}${o.n?`<span class="n">${o.n}</span>`:''}<span class="t"><b>${esc(o.s?x.s:x.n)}</b><small>${esc(o.sub??facts(x))}</small></span>${o.vial!==false&&b?vial(x,b,34):''}${o.end?`<em>${o.end}</em>`:''}</button>${o.tail||''}</div>`};
+const row=(id,o={})=>{const x=get(id),b=here(id)[0];return `<div class="row" data-id="${esc(id)}"><button type="button" class="rt" data-a="open" data-id="${esc(id)}">${art(x,44)}${o.n?`<span class="n">${o.n}</span>`:''}<span class="t"><b>${esc(o.s?x.s:x.n)}</b><small>${esc(o.sub??facts(x))}</small>${o.cost?`<small>${esc(o.cost)}</small>`:''}</span>${o.vial!==false&&b?vial(x,b,34):''}${o.end?`<em>${o.end}</em>`:''}</button>${o.tail||''}</div>`};
 const keep=(id,on)=>`<span class="tail" data-a="keep" data-id="${esc(id)}"><button type="button" aria-pressed="${on}" aria-label="Save ${esc(get(id).s)} to try">${ic(on?'bookmarkF':'bookmark')}</button>${hap}</span>`;
 /* the button at the end of a library row: what you've said about it, or a plus */
 const addIn=(id,shelf)=>{const r=S.log[id]||{},b=here(id)[0],v=r.verdict,o=get(id);return `<button type="button" aria-haspopup="menu" aria-label="${esc(shelf?b?`${o.n}, on your shelf`:`Add ${o.n} to your shelf`:v?`${o.n}, ${SAY[v]}`:`Add ${o.n}`)}">${b?vial(o,b,30):''}${shelf?b?'':ic('plus'):v?ic({love:'heart',fine:'check',no:'x'}[v],'did'):r.want?ic('bookmarkF','did'):b?'':ic('plus')}</button>${hap}`};
@@ -2741,7 +3110,7 @@ const TABS=['map','had','shelf','try'],VIEWS=['had','shelf','next'];
 const T={
 map(){const n=L.length,V=S.view,K=stock();$('#m-seg').style.setProperty('--n',VIEWS.indexOf(V));for(const b of $$('#m-seg button'))b.setAttribute('aria-pressed',b.dataset.v===V);
  const R=band(L),card=$('#m-card');card.hidden=n<5;if(n>=5)card.innerHTML=`<span><b>You like it ${style()}</b>${R?`<small>Around ${Math.floor(R.lo)} to ${Math.ceil(R.hi)} proof</small>`:''}</span>${ic('chev')}`;
- const list=V==='had'?L.map(o=>({o,s:{love:36,fine:25,no:19}[o.v],cls:o.v,say:SAY[o.v]})):V==='shelf'?[...new Set([...K.open,...K.shut,...K.ask].map(x=>x.o.id))].map(id=>{const o=get(id);return {o,s:{love:36,fine:25,no:19}[o.v]||27,cls:o.v||'top',say:o.v?SAY[o.v]:'not tasted yet'}}):[...new Set([...wants(),...(n>4?[1,2,3].flatMap(f=>bets(f).slice(0,5)):[])])].slice(0,20).map(id=>{const w=word(chance(id));return {o:get(id),s:{high:34,good:27}[w]||21,cls:w==='high'||S.log[id]?.want?'top':'fine',say:w}});
+ const list=V==='had'?L.map(o=>({o,s:{love:36,fine:25,no:19}[o.v],cls:o.v,say:SAY[o.v]})):V==='shelf'?[...new Set([...K.open,...K.shut,...K.ask].map(x=>x.o.id))].map(id=>{const o=get(id);return {o,s:{love:36,fine:25,no:19}[o.v]||27,cls:o.v||'top',say:o.v?SAY[o.v]:'not tasted yet'}}):[...new Set([...wants(),...(n>4?buckets().flatMap(b=>b.ids.slice(0,3)).filter(id=>chance(id)>=.55).sort((a,b)=>chance(b)-chance(a)):[])])].slice(0,20).map(id=>{const w=word(chance(id));return {o:get(id),s:{high:34,good:27}[w]||21,cls:w==='high'||S.log[id]?.want?'top':'fine',say:low(FIT[w])}});
  $('#m-none').innerHTML=list.length?'':V==='had'?none('glass','No Whiskeys Yet','Rate one and it lands here.',btn('find','Find a Whiskey',' main')+btn('restore','Restore a Backup')):V==='shelf'?none('bottle','No Bottles Yet','Add what you have at home and it lands here.',btn('goshelf','Open Your Shelf',' main')):none('bookmarkF','Nothing to Try Yet','Save a whiskey, or rate five to get suggestions.',btn('find','Find a Whiskey',' main'));
  for(const e of $$('.ax',map))e.hidden=!list.length;setPins(list);if(M.first&&list.length){M.first=false;setTimeout(()=>pins.querySelectorAll('.new').forEach(e=>e.classList.remove('new')),1600)}},
 had(){const of=o=>SEC[secs(o)[0]],F=['All',...Object.values(SEC).filter(g=>L.some(o=>of(o)===g))];if(!F.includes(S.filter))S.filter='All';
@@ -2760,12 +3129,17 @@ shelf(){const K=stock(),n=K.open.length+K.shut.length+K.ask.length,E=$('#s-body'
   +rack('Sealed or Open?',K.ask)+rack('Open',K.open)+rack('Sealed',K.shut)
   +(K.done.length?`<h2>Finished <span class="num">${K.done.length}</span></h2>${K.done.slice(0,S.more.done?99:3).map(({o,b})=>row(o.id,{vial:false,sub:`Finished ${ago(b.end)}`})).join('')}${K.done.length>3&&!S.more.done?'<div class="pair"><button type="button" class="pill" data-a="more" data-k="done">Show All</button></div>':''}`:'')
   +backTip()+(K.open.length?'<p class="note wide">The time under a bottle is roughly how long it should still taste right. In two side by side tests, bottles at least half full held up for two years. One distiller gives the last few pours about six months. Sunlight does the most harm. None of it becomes unsafe to drink.</p>':'')},
-saved(){const w=wants();$('#y-saved').innerHTML=w.length?`<h2>Saved <span class="num">${w.length}</span></h2>${w.map(id=>row(id,{end:L.length>4?cap(word(chance(id))):''})).join('')}`:''},
-try(){T.saved();const home=Object.keys(S.log).filter(id=>!S.log[id].verdict&&here(id).length);$('#y-home').innerHTML=home.length?`<h2>At Home, Not Tasted</h2>${home.map(id=>row(id,{end:L.length>4?cap(word(chance(id))):''})).join('')}`:'';
+saved(){const w=S.show?[]:wants(),few=w.length>4&&!S.more.saved;$('#y-saved').innerHTML=w.length?`<h2>Saved <span class="num">${w.length}</span>${few?'<button type="button" class="pill" data-a="more" data-k="saved">More</button>':''}</h2>${w.slice(0,few?3:99).map(id=>row(id,{...sell(id),end:L.length>4?FIT[word(chance(id))].split(' ')[0]:''})).join('')}`:''},
+try(){T.saved();const F=S.show,home=F?[]:Object.keys(S.log).filter(id=>!S.log[id].verdict&&here(id).length);$('#y-home').innerHTML=home.length?`<h2>At Home, Not Tasted</h2>${home.map(id=>row(id,{sub:C[id]?.taste||facts(get(id)),end:L.length>4?FIT[word(chance(id))].split(' ')[0]:''})).join('')}`:'';
+ $('#tools').innerHTML=L.length<5?'':`<label class="tool${F?' on':''}">${ic('filter')}<select id="y-f" aria-label="Show">${ways()}</select></label>`;$('#tools').className=L.length<5?'':'glass';
  if(L.length<5){$('#y-body').innerHTML=wants().length||home.length?'':none('bookmarkF','Rate Five Whiskeys','Suggestions start once there’s enough to go on.',btn('find','Find a Whiskey',' main'));return}
  const bad=FAMOUS.filter(id=>C[id]&&!S.log[id]?.verdict).map(id=>[id,chance(id)]).filter(x=>word(x[1])==='long shot').sort((a,b)=>a[1]-b[1]).filter(([id],i,t)=>t.slice(0,i).filter(([j])=>secs(C[j])[0]===secs(C[id])[0]).length<2).slice(0,6).map(x=>x[0]);
- const part=(t,k,ids,save)=>ids.length?`<h2>${t}${ids.length>3&&!S.more[k]?`<button type="button" class="pill" data-a="more" data-k="${k}">More</button>`:''}</h2>${ids.slice(0,S.more[k]?12:3).map(id=>row(id,{sub:short(id),tail:save?keep(id,false):''})).join('')}`:'';
- $('#y-body').innerHTML=part('Easy to Find','b1',bets(1),1)+part('Worth the Hunt','b2',bets(2),1)+part('Rare','b3',bets(3),1)+(bad.length>2?part('Famous, but Skip','bad',bad):'')}};
+ /* one bucket per type, strongest first. Each row says what it tastes like, what it costs and how hard it is to find. */
+ const only=SEC[F],ok=F==='easy'?o=>o.find===1:+F?o=>o.cost>0&&o.cost<=+F:null,B=buckets(ok,only&&F),part=(t,k,ids,say,x)=>`<h2>${t}${say}${ids.length>3&&!S.more[k]&&!only?`<button type="button" class="pill" data-a="more" data-k="${k}" aria-label="More ${t}">More</button>`:''}</h2>${ids.slice(0,S.more[k]||only?40:3).map(x).join('')}`;
+ $('#y-body').innerHTML=(B.length?B.map(b=>part(SEC[b.k],b.k,b.ids,` <span class="fit">${fresh(b.k)?'Worth a try':FIT[word(b.p)]}</span>`,id=>row(id,{...sell(id),tail:keep(id,false)}))).join(''):none('bookmarkF','Nothing Left to Suggest','Everything that fits is already on your list.'))
+  +(!F&&bad.length>2?part('Famous, but Skip','bad',bad,'',id=>row(id,{sub:short(id)})):'')+(B.length?'<p class="note wide">Prices are rounded from what Oregon and North Carolina charge, or typical store prices for bottles they don’t carry. Stores often ask more for anything scarce.</p>':'')}};
+const FIT={high:'Strong match',good:'Good odds','coin flip':'Toss-up','long shot':'Unlikely'},sell=id=>{const o=C[id];return o?.taste?{sub:o.taste,cost:about(o)}:{}};
+const ways=()=>{const o=(v,t)=>`<option value="${v}"${v===S.show?' selected':''}>${t}</option>`;return `${o('','Everything')}${o('easy','Easy to Find')}<optgroup label="Price">${o('50','$50 or Less')}${o('100','$100 or Less')}${o('200','$200 or Less')}</optgroup><optgroup label="Type">${buckets().map(b=>o(b.k,SEC[b.k])).join('')}</optgroup>`};
 const render=()=>{think();T[S.tab]()};
 const tab=t=>{if(S.sheet)close(true);$('#bar').style.setProperty('--n',TABS.indexOf(t));if(t===S.tab&&S.ready){if(t==='map')zoomTo(1,innerWidth/2,innerHeight/2);else scrollTo({top:0,behavior:still.matches?'auto':'smooth'});return}S.y[S.tab]=scrollY;S.tab=t;S.ready=true;try{localStorage.setItem(KEY+'-tab',t)}catch{}
  for(const e of $$('.tab'))e.hidden=e.id!=='t-'+t;for(const b of $$('#tabs button'))b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('#tools').innerHTML='';$('#tools').className='';$('#top-t').textContent=$('h1',$('#t-'+t))?.textContent||'';render();scrollTo(0,S.y[t]||0);rolled()};
@@ -2812,7 +3186,7 @@ const again=()=>{const y=body.scrollTop;paint();body.scrollTop=y};
 
 /* ---------- the library: pick a shelf, pick a maker, or type ---------- */
 let TALLY=null;const tally=()=>{if(TALLY)return TALLY;TALLY={};for(const x of Object.values(C))for(const k of secs(x))TALLY[k]=(TALLY[k]||0)+1;return TALLY};
-const KNOWN=()=>Object.keys(C).filter(id=>!C[id].g&&C[id].find===1&&!/br|rm/.test(C[id].r));
+const KNOWN=()=>Object.keys(C).filter(id=>!C[id].g&&C[id].find===1&&!C[id].late&&!/br|rm|tq/.test(C[id].r));
 const goRow=(a,t,n,x='')=>`<button type="button" class="line" data-a="${a}"${x}><span>${esc(t)}</span><em class="num">${n}</em>${ic('right','end')}</button>`;
 const alpha=n=>norm(n).replace(/^the /,''),group=(b,ids,sec,shelf)=>`<section class="grp" style="--k:${ids.reduce((n,id)=>n+(C[id].kids?2:1),0)}" data-l="${/^[a-z]/.test(alpha(b.n))?alpha(b.n)[0].toUpperCase():'#'}"><h3>${esc(b.n)}</h3>${ids.map(id=>entry(id,sec,shelf)).join('')}</section>`;
 const library=(s,H,fresh)=>{const sh=s.shelf;
@@ -2834,12 +3208,12 @@ const bottle=(s,H)=>{const id=s.id,o=get(id),r=o.rec,v=o.v,N=NOTE[id],t=v?tier(v
   <div class="pair">${b.ask?btn('state','Choose',' main',` data-id="${esc(id)}"`):b.open?full(b)>.012?`<div class="rb" data-a="pour"><button type="button" class="btn main">Pour One</button>${hap}</div>`+btn('finish','Finished'):btn('finish','Finished',' main'):`<div class="rb" data-a="uncork"><button type="button" class="btn main">Open It</button>${hap}</div>`}</div>
   ${B.length>1?`<div class="minis">${B.map((x,i)=>`<button type="button" data-a="which" data-b="${esc(x.id)}" aria-pressed="${x===b}" aria-label="Bottle ${i+1}">${vial(o,x,54)}</button>`).join('')}</div>`:''}`
   :`<div class="hero">${v?`<button type="button" class="face" data-a="photo" aria-label="${PH.has(id)?'Change the photo':'Add a photo'}">${art(o,96)}${ic('camera')}</button>`:art(o,96)}<h2>${esc(o.n)}</h2><p>${esc(facts(o))}</p></div>`;
- const odds1=!v&&L.length>4?`<div class="odds"><h3>${CALL[word(chance(id))]}</h3><p>${esc(why(o))}${o.find&&!b?` ${['','It’s easy to find.','It takes some hunting.','It’s rare.'][o.find]}`:''}</p></div>`:'';
+ const odds1=!v&&L.length>4?`<div class="odds"><h3>${fresh(o.r)&&chance(id)>=.41?'Worth a try':CALL[word(chance(id))]}</h3><p>${esc(why(o))}</p></div>`:'',sip=!v&&!N&&o.taste?`<p class="sip"><b>${esc(o.taste)}</b>${b?'':`<span>${esc(about(o))}</span>`}</p>`:'';
  const mine=v?`${rate(v)}${cmp?`<div class="ask"><b>Better than ${esc(cmp.s)}?</b><div><button type="button" class="pill" data-a="cmp" data-w="${esc(id)}">Yes</button><button type="button" class="pill" data-a="cmp" data-w="">Same</button><button type="button" class="pill" data-a="cmp" data-w="${esc(cmp.id)}">No</button></div></div>`:`<div class="place"><b class="num">No. ${L.findIndex(x=>x.id===id)+1} of ${L.length}</b>${t.length>1?'<button type="button" class="pill" data-a="rerank">Compare</button>':''}</div>`}${r.quote?`<p class="said">“${esc(r.quote)}”</p>`:''}`:`<div class="sec"><h3>${b?'Tried it yet?':'Had it?'}</h3>${rate()}</div>`;
  const pad=v?`<div class="sec"><div id="pad" tabindex="0" role="slider" aria-label="Place on the map. Arrow keys move it." aria-valuemin="0" aria-valuemax="100"></div><p class="note">${r.d!=null?'You placed this. <button type="button" class="txt" data-a="unplace">Reset</button>':`Placed ${rough(id)?'by its type, proof and age':'from reviews'}. Drag it to where it tasted to you.`}</p></div>`:'';
  const f=(k,l,x,ph='')=>lineIn(k,l,k==='proof'?r.facts?.proof||'':r[k]||'',`${x} placeholder="${esc(ph)}"`),own=!C[id];
  const more=`<div class="box gap"><button type="button" class="line" data-a="details" aria-expanded="${!!s.more}"><span>Details</span>${ic('down','end')}</button>${s.more?`${b?`${b.open?pick1('when','Opened',b.on?cap(ago(b.on,b.vague)):b.skip?'Not sure':'Choose',` data-id="${esc(id)}" data-b="${esc(b.id)}"`):''}${pick1('size','Size',b.size===1000?'1 L':b.size===1750?'1.75 L':`${b.size||750} ml`)}${lineIn('tag','Barrel or Batch',b.tag||'','placeholder="Add"','g')}`:''}${f('where','Where','','Add')}${f('price','Paid','','Add')}${v?`${f('proof','Proof','inputmode="decimal"',num(C[id]?.proof)??'')}<label class="line"><span>First Tried</span><input type="date" data-f="on" value="${esc(r.on||'')}"${r.on?'':' data-empty'}></label>`:''}<button type="button" class="line" data-a="photo"><span>${PH.has(id)?'Change Photo':'Add a Photo'}</span></button>${PH.has(id)?'<button type="button" class="line" data-a="unphoto"><span>Remove Photo</span></button>':''}${b?'<button type="button" class="line red" data-a="offshelf"><span>Remove From Shelf</span></button>':''}${v||own?`<button type="button" class="line red" data-a="drop"><span>Delete ${esc(o.s)}</span></button>`:''}`:''}</div>`;
- body.innerHTML=`${hero}${odds1}${mine}${pad}${N||(!v&&r.note)?`<div class="sec">${!v&&r.note?`<p>${esc(r.note)}</p>`:''}${N&&!v?`<p${r.note?' style="margin-top:12px"':''}>${esc(N.join(' '))}</p>`:''}</div>`:''}${v?`<div class="box gap"><textarea data-f="note" placeholder="Notes" aria-label="Notes">${esc(r.note||'')}</textarea></div>`:''}
+ body.innerHTML=`${hero}${sip}${odds1}${mine}${pad}${N||(!v&&r.note)?`<div class="sec">${!v&&r.note?`<p>${esc(r.note)}</p>`:''}${N&&!v?`<p${r.note?' style="margin-top:12px"':''}>${esc(N.join(' '))}</p>`:''}</div>`:''}${v?`<div class="box gap"><textarea data-f="note" placeholder="Notes" aria-label="Notes">${esc(r.note||'')}</textarea></div>`:''}
  <div class="box gap"><button type="button" class="line" data-a="state" data-id="${esc(id)}" data-more="1" aria-haspopup="menu">${ic('bottle')}<span>${b?'Add Another Bottle':'Add to Shelf'}</span></button>${kin&&kin.ids.length>1?`<button type="button" class="line" data-a="maker" data-n="${esc(kin.n)}">${ic('shelves')}<span>More From ${esc(kin.n)}</span>${ic('right','end')}</button>`:''}</div>${v||b||own?more:''}`;if(v)drawPad(o)};
 const drawPad=o=>{const e=$('#pad');if(!e)return;const w=e.clientWidth,h=e.clientHeight,X=d=>26+(d-DOM.d0)/(DOM.d1-DOM.d0)*(w-52),Y=b=>26+(b-DOM.b0)/(DOM.b1-DOM.b0)*(h-52);e._xy=(x,y)=>[DOM.d0+(x-26)/(w-52)*(DOM.d1-DOM.d0),DOM.b0+(y-26)/(h-52)*(DOM.b1-DOM.b0)];const put=(x,s,c)=>art(x,s,c).replace('style="',`style="transform:translate(${X(x.d).toFixed(1)}px,${Y(x.b).toFixed(1)}px);`);
  e.innerHTML=`<div class="g"></div><span class="ax n">Smooth</span><span class="ax s">Sharp</span><span class="ax w">Light</span><span class="ax e">Rich</span>${tier('love').filter(x=>x.id!==o.id).map(x=>put(x,15,' ghost')).join('')}${put(o,34,' me')}`;glow($('.g',e),w,h,x=>DOM.d0+(x-26)/(w-52)*(DOM.d1-DOM.d0),y=>DOM.b0+(y-26)/(h-52)*(DOM.b1-DOM.b0));e.setAttribute('aria-valuenow',Math.round(o.d));e.setAttribute('aria-valuetext',`Richness ${Math.round(o.d)}, sharpness ${Math.round(o.b)}`)};
@@ -2912,7 +3286,7 @@ let slid=-1e4;{const b=$('#tabs');let on=null;const n=e=>{const q=b.getBoundingC
  b.addEventListener('pointermove',e=>{if(!on)return;if(Math.abs(e.clientX-on.x)>6)on.go=true;if(on.go){$('#lens').style.transition='none';$('#bar').style.setProperty('--n',n(e))}});b.addEventListener('pointerup',e=>{if(!on)return;on=null;slid=performance.now();$('#lens').style.transition='';tab(TABS[Math.round(n(e))])});b.addEventListener('pointercancel',()=>{on=null;$('#lens').style.transition='';$('#bar').style.setProperty('--n',TABS.indexOf(S.tab))})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(shutMenu())return;if(S.sheet)close();return}const m={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];if(!m)return;if(e.target.id==='pad'){e.preventDefault();const o=get(S.sheet.id);place(o.d+m[0],o.b+m[1],true)}else if(e.target.id==='vial'){e.preventDefault();const {id,b}=S.sheet,x=here(id).find(q=>q.id===b);edit(id,b,q=>mark(q,clamp(full(x)+(m[0]-m[1])/60,0,1)));again();$('#vial')?.focus()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.sheet.q=e.target.value;hits(e.target.value);body.scrollTop=0}else if(e.target.dataset.f||e.target.dataset.g){if(e.target.type==='date')e.target.toggleAttribute('data-empty',!e.target.value);clearTimeout(typing);typing=setTimeout(keepFields,700)}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.id==='h-f'){S.filter=t.value;render();scrollTo(0,0)}else if(t.id==='f-backup'&&t.files[0]){const x=await t.files[0].text();t.value='';if(await bring(x)&&S.sheet)close()}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='h-f'||t.id==='y-f'){S[t.id==='h-f'?'filter':'show']=t.value;render();scrollTo(0,0)}else if(t.id==='f-backup'&&t.files[0]){const x=await t.files[0].text();t.value='';if(await bring(x)&&S.sheet)close()}
  else if(t.id==='f-photo'&&t.files[0]){const id=S.sheet?.id,f=t.files[0];t.value='';if(!id)return;try{const u=await shrink(f);photo(id,u);await pdb('readwrite',s=>s.put(u,id));S.changes++;local();render();if(S.sheet?.id===id)again()}catch{toast('That photo couldn’t be opened')}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepFields();else if(S.ready&&!S.sheet&&S.day!==today()){S.day=today();render()}});addEventListener('pagehide',()=>keepFields());document.addEventListener('touchstart',()=>{},{passive:true});
 /* move a whiskey on the small map, or the level in a bottle, by hand */
@@ -2928,9 +3302,9 @@ let wide='';const sized=()=>{const k=innerWidth+'x'+innerHeight;if(k===wide)retu
  if(location.hash&&(!APP||!Object.keys(S.log).length))try{if(take(await readLink(location.hash))>0){S.changes=0;local()}}catch{}
  for(const [id,u] of Object.entries(await allPhotos()))S.log[id]?photo(id,u):pdb('readwrite',s=>s.delete(id));
  S.day=today();tab(TABS.includes(t)?t:'map');setTimeout(index,900);navigator.storage?.persist?.().catch(()=>{});
- if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let asked=Date.now();navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;born=performance.now();busy=false;if(Date.now()-asked>6e4){asked=Date.now();r.update().catch(()=>{})}})).catch(()=>{});
   /* a new version that lands while the app is just opening shows right away, not next time */
-  const born=performance.now(),had=!!navigator.serviceWorker.controller;let busy=false;addEventListener('pointerdown',()=>busy=true,{once:true,capture:true});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!busy&&performance.now()-born<9000)location.reload()})}
+  let born=performance.now(),busy=false;const had=!!navigator.serviceWorker.controller;addEventListener('pointerdown',()=>busy=true,{capture:true});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!busy&&!S.sheet&&performance.now()-born<9000)location.reload()})}
  if(IOS&&!APP&&!S.tipped&&L.length){setTimeout(()=>{if(!S.sheet){open('first');try{localStorage.setItem(KEY+'-tip','1')}catch{}}},1500)}})();
 }
 </script>
