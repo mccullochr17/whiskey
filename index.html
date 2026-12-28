@@ -2956,7 +2956,7 @@ const KEY='whiskey-map-2',pack=()=>({app:'whiskey-map',v:3,on:today(),bottles:S.
 const spare=(mode,data)=>new Promise(ok=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onerror=()=>ok(null);q.onsuccess=()=>{const t=q.result.transaction('a',mode),o=t.objectStore('a');if(data)o.put(data,'all');const g=data?null:o.get('all');t.oncomplete=()=>{ok(g?.result||null);q.result.close()};t.onerror=()=>ok(null)}}catch{ok(null)}});
 const local=()=>{const all={...pack(),backup:S.backup,changes:S.changes,stocked:S.stocked,met:S.met};try{localStorage.setItem(KEY,JSON.stringify(all))}catch{}spare('readwrite',all);share()};
 /* until it's on the Home Screen, the address carries the list, so the installed app opens with it */
-let sharing;const share=()=>{if(APP||S.gift)return;clearTimeout(sharing);sharing=setTimeout(async()=>{try{history.replaceState(null,'','#s='+await squeeze(JSON.stringify(pack())))}catch{}},300)};
+let sharing;const share=()=>{if(APP||S.gift)return;clearTimeout(sharing);sharing=setTimeout(async()=>{if(S.gift)return;try{history.replaceState(null,'','#s='+await squeeze(JSON.stringify(pack())))}catch{}},300)};
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const pipe=async(u,T,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T(k))).arrayBuffer());
 const squeeze=async t=>b64(await pipe(new TextEncoder().encode(t),CompressionStream,'deflate-raw')),unsqueeze=async s=>new TextDecoder().decode(await pipe(un64(s),DecompressionStream,'deflate-raw'));
